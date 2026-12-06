@@ -81,11 +81,14 @@ def pct(part, total) -> str:
     return f"{part / total:.0%}"
 
 
-def parse_dates(series: pd.Series):
-    """Return the series parsed as dates if at least 90% of its values parse, else None."""
+def parse_dates_with_format(series: pd.Series) -> tuple[pd.Series | None, str | None]:
+    """
+    The series parsed as dates if at least 90% of its values parse, and the format that read them
+    (None when pandas had to guess, day first). (None, None) when it isn't a date column.
+    """
     values = series.dropna().astype(str).str.strip()
     if values.empty:
-        return None
+        return None, None
     # the format that reads the most values: trying them in order and stopping at the first
     # that reads 90% would take 03/04/2025 as 3 April in a US file and lose every day > 12
     sample = values.sample(min(len(values), DATE_SAMPLE), random_state=0)
@@ -94,11 +97,16 @@ def parse_dates(series: pd.Series):
     if rates[best] >= 0.9:
         parsed = pd.to_datetime(values, format=best, errors="coerce")
         if parsed.notna().mean() >= 0.9:
-            return parsed
+            return parsed, best
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         parsed = pd.to_datetime(values, dayfirst=True, errors="coerce")
-    return parsed if parsed.notna().mean() >= 0.9 else None
+    return (parsed, None) if parsed.notna().mean() >= 0.9 else (None, None)
+
+
+def parse_dates(series: pd.Series):
+    """Return the series parsed as dates if at least 90% of its values parse, else None."""
+    return parse_dates_with_format(series)[0]
 
 
 def find_outliers(s: pd.Series) -> pd.Series:

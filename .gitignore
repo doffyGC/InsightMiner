@@ -8,3 +8,11 @@ __pycache__/
 
 # generated charts
 outputs/
+
+# web front end
+web/node_modules/
+web/dist/
+
+# impeccable working files (screenshots, references)
+.impeccable/review/
+.impeccable/refs/

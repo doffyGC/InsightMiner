@@ -99,14 +99,50 @@ unmatched is listed in a warning on the report.
 
 Reports are in English by default; `/report pt` writes them in Portuguese.
 
+## Web dashboard
+A web app turns any CSV into a dashboard with no configuration: pick one of the sample datasets or drop
+your own file, and the findings appear on a board ranked by relevance, the way a departures board ranks
+flights. Opening a row shows its chart, the numbers behind it and the pandas expression that reproduces
+them. Filtering a dimension reruns the whole analysis on the filtered rows; rows that changed place
+move in place and stay highlighted until you look at them. The interface is in Portuguese by default,
+with an English toggle.
+
+Above the board, KPI cards show each headline number with its evolution over time (when the dataset
+has a time axis), and an **analysis summary** reads the whole board as prose: what the data is, how
+the findings connect, what to be careful about (missing data, extreme values, correlation is not
+causation) and which questions to ask next. The summary assembled from the findings appears at once;
+the LLM's version replaces it when ready, after every number in it is checked against the facts
+(one rewrite if any doesn't match; leftovers are flagged on screen). Without an LLM, the assembled
+version stays.
+
+```bash
+python -m uvicorn app.api.server:app --port 8000   # API
+cd web && npm install && npm run dev               # front end on http://localhost:5173
+```
+
+`http://localhost:5173/#sample=ecommerce_orders` opens a sample directly.
+
+- **Backend** (`app/api`, FastAPI): loads the CSV with the same loader as the CLI, infers the
+  [semantics](#semantic-layer), runs the [insight engine](#insight-engine) and returns the whole
+  dashboard as JSON: KPIs, ranked insights with chart data, filter options and the column table.
+  The headline and sentence of each insight are written in Portuguese or English from its facts,
+  so every number on screen comes from code. Datasets stay in memory while the server runs.
+- **Front end** (`web/`, Vite + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui + Recharts +
+  Motion): only draws what the API sends; it never computes a number.
+- `POST /api/summary/{id}` returns the summary for the current filters and language; `llm=false`
+  gives the assembled version instantly. Summaries are cached per session, filters and language.
+
+The semantic step uses heuristics by default, so a sample opens in about a second; `?llm=true` on
+`/api/samples/{key}` or `/api/upload` asks the LLM instead (needs `GROQ_API_KEY`, about 20 s).
+
 ## Tests
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests cover CSV loading (separator and encoding detection) and the tools. They don't call the LLM,
-so they run offline and don't need a Groq API key.
+The tests cover CSV loading (separator and encoding detection), the tools, the semantic layer, the insight
+engine, the benchmark and the API. They don't call the LLM, so they run offline and don't need a Groq API key.
 
 ## Evaluating the agent
 The tests above check the code; the evaluation checks the **LLM**: does it get the answers right,
@@ -219,6 +255,7 @@ seasonality and the grouping of near-identical measures came from.
 ```
 app/
 ├── agents/     # Agno agent definition
+├── api/        # HTTP API for the web dashboard: dashboard JSON, pt/en text, samples, summary
 ├── bench/      # Cross-domain benchmark: datasets with planted insights, scoring
 ├── cli/        # Interactive CLI (entry point)
 ├── core/       # LLM configuration
@@ -231,6 +268,7 @@ app/
 data/           # Sample datasets
 outputs/        # Generated charts and reports (not versioned)
 tests/          # pytest suite
+web/            # Web dashboard (Vite + React)
 ```
 
 ## Notes

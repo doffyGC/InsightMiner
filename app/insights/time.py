@@ -8,7 +8,7 @@ from scipy import stats
 from app.insights.model import ChartData, Insight, fmt, pct, reliability
 from app.semantic import DatasetSemantics
 from app.semantic.heuristics import strip_accents
-from app.tools.generate_insights import parse_dates
+from app.tools.generate_insights import parse_dates_with_format
 
 ALPHA = 0.001
 MIN_PERIODS = 6           # points needed to call something a trend
@@ -36,6 +36,7 @@ class TimeAxis:
     dates: pd.Series       # aligned with the DataFrame, NaT where missing
     granularity: str       # finest unit the dates vary in: "hour", "day", "month" or "year"
     span_days: float
+    expr: str = ""         # pandas that builds `dates` from df, for the evidence of each finding
 
     def at_least(self, granularity: str) -> bool:
         """True when the dates are as fine as `granularity` (daily data is at least 'month')."""
@@ -77,26 +78,45 @@ def year_dates(df: pd.DataFrame, column: str) -> pd.Series:
     return pd.to_datetime(years.astype(str), format="%Y", errors="coerce")
 
 
+def year_expr(df: pd.DataFrame, column: str) -> str:
+    for other in df.columns:
+        if other != column and month_numbers(df[other]) is not None:
+            return (f'pd.to_datetime(pd.DataFrame({{"year": df["{column}"], "month": <{other} as month numbers>, '
+                    f'"day": 1}}))')
+    return f'pd.to_datetime(df["{column}"].astype(str), format="%Y")'
+
+
+def series_expr(axis: TimeAxis, measure: str | None, agg: str, freq: str) -> str:
+    """Runnable pandas for the series a time finding is about (before dividing totals by days)."""
+    dates = axis.expr or f'pd.to_datetime(df["{axis.column}"])'
+    if measure is None:
+        return f'df.set_index({dates}).resample("{freq}").size()'
+    return f'df.set_index({dates})["{measure}"].resample("{freq}").{"sum" if agg == "sum" else "mean"}()'
+
+
 def time_axis(df: pd.DataFrame, semantics: DatasetSemantics) -> TimeAxis | None:
     """The finest time column: a full date beats a year column, which only gives a few points."""
     best = None
     for column in semantics.times:
         series = df[column]
         if pd.api.types.is_integer_dtype(series):
-            dates = year_dates(df, column)
+            dates, expr = year_dates(df, column), year_expr(df, column)
         else:
-            parsed = parse_dates(series)
+            parsed, fmt = parse_dates_with_format(series)
             if parsed is None:
                 continue
             dates = parsed.reindex(df.index)
+            how = f'format="{fmt}"' if fmt else "dayfirst=True"
+            expr = f'pd.to_datetime(df["{column}"], {how})'
         if dates.notna().sum() < MIN_PERIODS or dates.nunique() < 2:
             continue
         if best is None or dates.nunique() > best.nunique():
-            best, best_column = dates, column
+            best, best_column, best_expr = dates, column, expr
     if best is None:
         return None
     valid = best.dropna()
-    return TimeAxis(best_column, best, granularity_of(valid), (valid.max() - valid.min()).total_seconds() / 86400)
+    return TimeAxis(best_column, best, granularity_of(valid), (valid.max() - valid.min()).total_seconds() / 86400,
+                    best_expr)
 
 
 def measures_over_time(semantics: DatasetSemantics) -> list[tuple[str | None, str]]:
@@ -185,9 +205,9 @@ def find_trends(df: pd.DataFrame, axis: TimeAxis, semantics: DatasetSemantics) -
             "trend", (axis.column,) + ((measure,) if measure else ()), title,
             facts={"start": start, "end": end, "change": change, "rho": rho, "periods": len(series)},
             effect=abs(rho) * min(1.0, 0.3 + abs(change)), reliability=reliability(p, len(series) * 20),
-            detail={"direction": direction},
+            detail={"direction": direction, "agg": agg, "unit": unit, "freq": freq},
             chart=line_chart(series, label + per_day),
-            evidence=f"<{axis.column} parsed as dates>.resample('{freq}') of {label}",
+            evidence=series_expr(axis, measure, agg, freq),
         ))
     return found
 
@@ -237,9 +257,11 @@ def find_change_points(df: pd.DataFrame, axis: TimeAxis, semantics: DatasetSeman
             "change_point", (axis.column,) + ((measure,) if measure else ()), title,
             facts={"before": b, "after": a, "change": change, "at": at},
             effect=1 - step_sse / total_sse, reliability=reliability(p, len(values) * 10),
-            detail={"direction": "up" if a > b else "down", "at": f"{at:%Y-%m-%d}"},
+            detail={"direction": "up" if a > b else "down", "at": f"{at:%Y-%m-%d}", "agg": agg, "unit": unit,
+                    "freq": freq},
             chart=line_chart(series, label, change_at=f"{at:%Y-%m-%d}", before=b, after=a),
-            evidence=f"<{axis.column} parsed as dates>.resample('{freq}') of {label}, before vs after {at:%Y-%m-%d}",
+            evidence=(f'{series_expr(axis, measure, agg, freq)}.pipe(lambda s: (s[s.index < "{at:%Y-%m-%d}"].mean(), '
+                      f's[s.index >= "{at:%Y-%m-%d}"].mean()))'),
         ))
     return found
 
@@ -254,6 +276,16 @@ def season_periods(axis: TimeAxis) -> list[tuple[str, str, list]]:
     if axis.at_least("month") and axis.span_days >= 2 * 365:
         periods.append(("month", "MS", MONTHS))
     return periods
+
+
+def season_expr(axis: TimeAxis, measure: str | None, agg: str, period: str, freq: str) -> str:
+    """Averages are taken per row; totals per occurrence (each day, each hour), then averaged."""
+    dates = axis.expr or f'pd.to_datetime(df["{axis.column}"])'
+    key = {"hour": "hour", "weekday": "day_name()", "month": "month_name()"}[period]
+    if agg == "mean":
+        return f'df.groupby({dates}.dt.{key})["{measure}"].mean()'
+    totals = series_expr(axis, measure, agg, freq)
+    return f"{totals}.pipe(lambda s: s.groupby(s.index.{key}).mean())"
 
 
 def bucket_of(index: pd.DatetimeIndex, period: str) -> pd.Index:
@@ -325,9 +357,9 @@ def find_seasonality(df: pd.DataFrame, axis: TimeAxis, semantics: DatasetSemanti
                 facts={"peak": peak, "peak_value": by[peak], "trough": trough, "trough_value": by[trough],
                        "eta_squared": eta},
                 effect=min(1.0, float(np.sqrt(eta))), reliability=reliability(p, len(values)),
-                detail={"period": period, "peak": str(peak)},
+                detail={"period": period, "peak": str(peak), "trough": str(trough), "agg": agg, "unit": unit},
                 chart=ChartData("bar", "bucket", "value", rows, y_label=f"{label} {unit}".strip()),
-                evidence=f"{label} grouped by {period} of {axis.column}",
+                evidence=season_expr(axis, measure, agg, period, freq),
             ))
     return found
 

@@ -1,0 +1,206 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* the board is a dark object on a light page: `.dark` scopes it, not the whole app */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-ink: #0b0d10;
+  --color-slate: #1c2127;
+  --color-slate-2: #262c33;
+  --color-steel: #6b7178;
+  --color-fog: #9aa0a6;
+  --color-panel: #e6e8eb;
+  --color-paper: #ecedef;
+  --color-surface: #ffffff;
+  --color-alert: #ffd400;
+  --color-board-lit: #20242a; /* a moved row on the board, under its yellow ring */
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Inter Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-time: var(--section-time);
+  --color-segments: var(--section-segments);
+  --color-relations: var(--section-relations);
+  --color-anomalies: var(--section-anomalies);
+  --color-quality: var(--section-quality);
+}
+
+/* paper and ticket: the light page */
+:root {
+  --radius: 0.375rem;
+  --background: #ecedef;
+  --foreground: #0b0d10;
+  --card: #ffffff;
+  --card-foreground: #0b0d10;
+  --popover: #ffffff;
+  --popover-foreground: #0b0d10;
+  --primary: #0b0d10;
+  --primary-foreground: #ffffff;
+  --secondary: #e6e8eb;
+  --secondary-foreground: #0b0d10;
+  --muted: #e6e8eb;
+  --muted-foreground: #5d636a;
+  --accent: #e6e8eb;
+  --accent-foreground: #0b0d10;
+  --destructive: #d93036;
+  --border: #d5d8dc;
+  --input: #c9cdd2;
+  --ring: #0b0d10;
+
+  /* finding kinds, validated as a set (light steps); always shown with an icon and a label */
+  --section-time: #257de0;
+  --section-segments: #f47230;
+  --section-relations: #00b894;
+  --section-anomalies: #6a4ce2;
+  --section-quality: #ee7fac;
+  --chart-1: var(--section-time);
+  --chart-2: var(--section-segments);
+  --chart-3: var(--section-relations);
+  --chart-4: var(--section-anomalies);
+  --chart-5: var(--section-quality);
+}
+
+/* the board: ink panels */
+.dark {
+  --background: #0b0d10;
+  --foreground: #e6e8eb;
+  --card: #15181c;
+  --card-foreground: #e6e8eb;
+  --popover: #15181c;
+  --popover-foreground: #e6e8eb;
+  --primary: #e6e8eb;
+  --primary-foreground: #0b0d10;
+  --secondary: #262c33;
+  --secondary-foreground: #e6e8eb;
+  --muted: #1c2127;
+  --muted-foreground: #9aa0a6;
+  --accent: #262c33;
+  --accent-foreground: #ffffff;
+  --destructive: #eb6263;
+  --border: #262c33;
+  --input: #343b44;
+  --ring: #ffd400;
+
+  /* the same hues stepped for the dark surface */
+  --section-time: #338ced;
+  --section-segments: #e76624;
+  --section-relations: #00a888;
+  --section-anomalies: #9887ef;
+  --section-quality: #e24d8b;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  ::selection {
+    background: var(--color-alert);
+    color: var(--color-ink);
+  }
+
+  /* ink on the paper, yellow on the board: --ring is set per scope */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-steel) transparent;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* the dashed perforation between the boarding pass segments */
+@utility perforation-x {
+  background-image: linear-gradient(to right, var(--color-fog) 50%, transparent 50%);
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* the summary's prose: comfortable measure, the key facts marked like a highlighter */
+@utility prose-summary {
+  font-size: 1rem;
+  line-height: 1.7;
+  & p + p {
+    margin-top: 0.9em;
+  }
+  & strong {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-steel);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}

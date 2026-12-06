@@ -46,7 +46,7 @@ def test_trend_up_with_numbers():
     trend = kinds(df)["trend"][0]
 
     assert trend.columns == ("data", "receita")
-    assert trend.detail == {"direction": "up"}
+    assert trend.detail["direction"] == "up" and trend.detail["agg"] == "sum"
     assert trend.facts["change"] > 1
     assert "Total receita per day went up" in trend.title
     assert trend.chart.kind == "line" and len(trend.chart.rows) > 20
@@ -82,7 +82,7 @@ def test_weekday_seasonality_of_row_counts():
 
     season = next(i for i in kinds(df)["seasonality"] if i.columns == ("data",))
 
-    assert season.detail == {"period": "weekday", "peak": "Monday"}
+    assert (season.detail["period"], season.detail["peak"]) == ("weekday", "Monday")
     assert [r["bucket"] for r in season.chart.rows][:2] == ["Monday", "Tuesday"]  # calendar order
 
 
@@ -93,7 +93,7 @@ def test_hourly_seasonality_of_an_average():
 
     season = next(i for i in kinds(df)["seasonality"] if i.columns == ("momento", "temperatura"))
 
-    assert season.detail == {"period": "hour", "peak": "15"}
+    assert (season.detail["period"], season.detail["peak"]) == ("hour", "15")
 
 
 def test_segment_gap_and_its_evidence():
@@ -189,7 +189,7 @@ def test_year_and_month_columns_make_one_time_axis():
     assert trend.chart.rows[1]["period"].month == 3  # monthly points, not one per year
 
     season = next(i for i in found["seasonality"] if i.columns == ("year", "passengers"))
-    assert season.detail == {"period": "month", "peak": "July"}  # found despite the strong growth
+    assert (season.detail["period"], season.detail["peak"]) == ("month", "July")  # found despite the strong growth
 
 
 def test_yearly_data_has_no_weekday_or_month_pattern():

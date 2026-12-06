@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T21:00:00-03:00",
+  "title": "Design System: InsightMiner",
+  "extensions": {
+    "colorMeta": {
+      "alert": { "role": "primary", "displayName": "Signal Yellow", "canonical": "#ffd400", "tonalRamp": ["#3a3000", "#5c4c00", "#8a7200", "#b89a00", "#e6c000", "#ffd400", "#ffe566", "#fff6c2"] },
+      "time": { "role": "secondary", "displayName": "Time Blue", "canonical": "#257de0", "tonalRamp": ["#0d2a4d", "#14407a", "#1c5aa8", "#257de0", "#5a9ce8", "#8fbbf0", "#c4dbf7", "#eaf2fd"] },
+      "segments": { "role": "secondary", "displayName": "Segment Orange", "canonical": "#f47230", "tonalRamp": ["#4a1c06", "#7a300c", "#b04812", "#f47230", "#f6935f", "#f9b48f", "#fbd5bf", "#fef0e8"] },
+      "relations": { "role": "secondary", "displayName": "Relation Green", "canonical": "#00b894", "tonalRamp": ["#003b2f", "#005e4b", "#008a6c", "#00b894", "#40caa9", "#80dbc5", "#bfede2", "#e8f8f4"] },
+      "anomalies": { "role": "secondary", "displayName": "Anomaly Violet", "canonical": "#6a4ce2", "tonalRamp": ["#1f1547", "#33237a", "#4a35ad", "#6a4ce2", "#8f79e9", "#b4a6f0", "#d9d2f8", "#f1eefd"] },
+      "quality": { "role": "secondary", "displayName": "Quality Pink", "canonical": "#ee7fac", "tonalRamp": ["#4d1730", "#7a2550", "#b03a73", "#e24d8b", "#ee7fac", "#f4a8c7", "#f9d2e2", "#fdeef4"] },
+      "time-board": { "role": "secondary", "displayName": "Time Blue (board step)", "canonical": "#338ced", "tonalRamp": ["#0d2a4d", "#14407a", "#1c5aa8", "#338ced", "#5a9ce8", "#8fbbf0", "#c4dbf7", "#eaf2fd"] },
+      "segments-board": { "role": "secondary", "displayName": "Segment Orange (board step)", "canonical": "#e76624", "tonalRamp": ["#4a1c06", "#7a300c", "#b04812", "#e76624", "#f6935f", "#f9b48f", "#fbd5bf", "#fef0e8"] },
+      "relations-board": { "role": "secondary", "displayName": "Relation Green (board step)", "canonical": "#00a888", "tonalRamp": ["#003b2f", "#005e4b", "#008a6c", "#00a888", "#40caa9", "#80dbc5", "#bfede2", "#e8f8f4"] },
+      "anomalies-board": { "role": "secondary", "displayName": "Anomaly Violet (board step)", "canonical": "#9887ef", "tonalRamp": ["#1f1547", "#33237a", "#4a35ad", "#6a4ce2", "#9887ef", "#b4a6f0", "#d9d2f8", "#f1eefd"] },
+      "quality-board": { "role": "secondary", "displayName": "Quality Pink (board step)", "canonical": "#e24d8b", "tonalRamp": ["#4d1730", "#7a2550", "#b03a73", "#e24d8b", "#ee7fac", "#f4a8c7", "#f9d2e2", "#fdeef4"] },
+      "ink": { "role": "neutral", "displayName": "Board Ink", "canonical": "#0b0d10", "tonalRamp": ["#0b0d10", "#15181c", "#1c2127", "#262c33", "#3a4149", "#6b7178", "#9aa0a6", "#e6e8eb"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ecedef", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#6b7178", "#9aa0a6", "#d5d8dc", "#ecedef", "#f8f8f9"] },
+      "surface": { "role": "neutral", "displayName": "Ticket White", "canonical": "#ffffff", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#6b7178", "#9aa0a6", "#d5d8dc", "#ecedef", "#ffffff"] },
+      "panel": { "role": "neutral", "displayName": "Board White", "canonical": "#e6e8eb", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#6b7178", "#9aa0a6", "#c9cdd2", "#e6e8eb", "#f3f4f6"] },
+      "muted-ink": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#5d636a", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#5d636a", "#6b7178", "#9aa0a6", "#d5d8dc", "#f3f4f6"] },
+      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "#d5d8dc", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#6b7178", "#9aa0a6", "#c9cdd2", "#d5d8dc", "#f3f4f6"] },
+      "input-rule": { "role": "neutral", "displayName": "Input Rule", "canonical": "#c9cdd2", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#6b7178", "#9aa0a6", "#c9cdd2", "#d5d8dc", "#f3f4f6"] },
+      "steel": { "role": "neutral", "displayName": "Steel", "canonical": "#6b7178", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#5d636a", "#6b7178", "#9aa0a6", "#d5d8dc", "#f3f4f6"] },
+      "board-card": { "role": "neutral", "displayName": "Board Card", "canonical": "#15181c", "tonalRamp": ["#0b0d10", "#15181c", "#1c2127", "#262c33", "#3a4149", "#6b7178", "#9aa0a6", "#e6e8eb"] },
+      "slate": { "role": "neutral", "displayName": "Slate", "canonical": "#1c2127", "tonalRamp": ["#0b0d10", "#15181c", "#1c2127", "#262c33", "#3a4149", "#6b7178", "#9aa0a6", "#e6e8eb"] },
+      "slate-2": { "role": "neutral", "displayName": "Slate Rule", "canonical": "#262c33", "tonalRamp": ["#0b0d10", "#15181c", "#1c2127", "#262c33", "#3a4149", "#6b7178", "#9aa0a6", "#e6e8eb"] },
+      "board-input": { "role": "neutral", "displayName": "Board Input Rule", "canonical": "#343b44", "tonalRamp": ["#0b0d10", "#15181c", "#262c33", "#343b44", "#3a4149", "#6b7178", "#9aa0a6", "#e6e8eb"] },
+      "board-lit": { "role": "neutral", "displayName": "Lit Row", "canonical": "#20242a", "tonalRamp": ["#0b0d10", "#15181c", "#20242a", "#262c33", "#3a4149", "#6b7178", "#9aa0a6", "#e6e8eb"] },
+      "chart-context": { "role": "neutral", "displayName": "Chart Context", "canonical": "#3a4149", "tonalRamp": ["#0b0d10", "#15181c", "#262c33", "#3a4149", "#5d636a", "#6b7178", "#9aa0a6", "#e6e8eb"] },
+      "fog": { "role": "neutral", "displayName": "Fog", "canonical": "#9aa0a6", "tonalRamp": ["#0b0d10", "#1c2127", "#3a4149", "#6b7178", "#9aa0a6", "#c9cdd2", "#e6e8eb", "#f3f4f6"] },
+      "danger": { "role": "tertiary", "displayName": "Danger", "canonical": "#d93036", "tonalRamp": ["#3d0f11", "#6b1a1d", "#9c2528", "#d93036", "#eb6263", "#f29a9b", "#f8cdce", "#fdecec"] },
+      "danger-board": { "role": "tertiary", "displayName": "Danger (board step)", "canonical": "#eb6263", "tonalRamp": ["#3d0f11", "#6b1a1d", "#9c2528", "#d93036", "#eb6263", "#f29a9b", "#f8cdce", "#fdecec"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Start-screen tagline only; uppercase, balanced." },
+      "headline": { "displayName": "Headline", "purpose": "Dataset name on the pass; uppercase, max two lines." },
+      "figure": { "displayName": "Figure", "purpose": "Rows and columns (2.25rem) and KPI (1.9rem) figures on the pass." },
+      "title": { "displayName": "Title", "purpose": "Board, samples and summary titles; uppercase. Wordmark at 1.45rem, 0.14em." },
+      "row": { "displayName": "Row", "purpose": "Finding headlines; 15px on mobile." },
+      "prose": { "displayName": "Prose", "purpose": "The summary card; max 64ch, key facts semibold with a 1px steel underline." },
+      "body": { "displayName": "Body", "purpose": "Intro, finding sentence, empty states; max 56-60ch." },
+      "data": { "displayName": "Data", "purpose": "Ranks, scores, fact values, column names, pandas expressions; always tabular." },
+      "label": { "displayName": "Label", "purpose": "Field labels, tabs, column headers, button text, source badge; uppercase." }
+    },
+    "shadows": [
+      { "name": "ticket-lift", "value": "0 18px 40px -18px rgba(11,13,16,0.35)", "purpose": "The pass and the upload card." },
+      { "name": "summary-lift", "value": "0 18px 40px -24px rgba(11,13,16,0.5)", "purpose": "The summary card." },
+      { "name": "board-lift", "value": "0 24px 48px -28px rgba(11,13,16,0.7)", "purpose": "The board panel on the paper ground; nothing inside it casts." }
+    ],
+    "focus": [
+      { "name": "ring-paper", "value": "outline: 2px solid #0b0d10; outline-offset: 2px", "purpose": "Focus in the paper scope (--ring = ink)." },
+      { "name": "ring-board", "value": "outline: 2px solid #ffd400; outline-offset: 2px", "purpose": "Focus in the board scope (--ring = yellow); board rows use -2px offset." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Board reranks, row expansion, summary crossfade." },
+      { "name": "rerank", "value": "600ms", "purpose": "Rows sliding to their new rank (layout position)." },
+      { "name": "expand", "value": "350ms", "purpose": "Row detail height and opacity; summary version crossfade (6px rise)." },
+      { "name": "exit", "value": "180ms", "purpose": "Fade of rows leaving the board." },
+      { "name": "notice-dwell", "value": "1400ms", "purpose": "Hover time before a lit row counts as noticed." },
+      { "name": "pending-dim", "value": "300ms opacity to 0.55", "purpose": "Board dims while a rerank loads." },
+      { "name": "tile-lift", "value": "translateY(-1px)", "purpose": "Sample tile hover." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink block with a mono label and lucide icon; the one filled action per surface.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>Escolher CSV</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; background: #0b0d10; color: #fff; border: 0; border-radius: 6px; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color 150ms; } .ds-btn-primary:hover { background: rgba(11,13,16,0.9); } .ds-btn-primary:focus-visible { outline: 2px solid #0b0d10; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Trigger",
+      "kind": "chip",
+      "refersTo": "filter-trigger",
+      "description": "Outline popover trigger: column, value, chevron. Active flips to solid yellow.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-filter\"><span class=\"ds-filter-col\">Country</span><span class=\"ds-filter-all\">todos</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button><button class=\"ds-filter ds-filter-on\"><span class=\"ds-filter-col\">Category</span><span>Books</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></div>",
+      "css": ".ds-filter { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; background: #fff; color: #0b0d10; border: 1px solid #d5d8dc; border-radius: 6px; font-family: 'JetBrains Mono Variable', monospace; font-size: 12px; cursor: pointer; transition: background-color 150ms; } .ds-filter svg { opacity: 0.6; } .ds-filter-col { text-transform: uppercase; opacity: 0.7; } .ds-filter-all { color: #5d636a; } .ds-filter:hover { background: #e6e8eb; } .ds-filter-on, .ds-filter-on:hover { background: #ffd400; border-color: #ffd400; } .ds-filter:focus-visible { outline: 2px solid #0b0d10; outline-offset: 2px; }"
+    },
+    {
+      "name": "Section Tabs",
+      "kind": "nav",
+      "refersTo": "board-tab",
+      "description": "Line tabs in the board header: section icon in its hue, label, dimmed count; active has a yellow underline.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-tab-on\">Todos <span>11</span></button><button class=\"ds-tab\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#338ced\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M22 7 13.5 15.5 8.5 10.5 2 17\"/><path d=\"M16 7h6v6\"/></svg>Tempo <span>2</span></button><button class=\"ds-tab\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#e76624\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m12 2 10 5-10 5L2 7z\"/><path d=\"m2 17 10 5 10-5\"/><path d=\"m2 12 10 5 10-5\"/></svg>Segmentos <span>4</span></button></nav>",
+      "css": ".ds-tabs { display: flex; gap: 4px; padding: 16px 20px 12px; background: #0b0d10; } .ds-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; background: transparent; color: #9aa0a6; border: 0; border-radius: 6px; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: color 150ms; } .ds-tab span { opacity: 0.6; font-variant-numeric: tabular-nums; } .ds-tab:hover { color: #e6e8eb; } .ds-tab-on { color: #e6e8eb; } .ds-tab-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; background: #ffd400; } .ds-tab:focus-visible { outline: 2px solid #ffd400; outline-offset: 2px; }"
+    },
+    {
+      "name": "Language Toggle",
+      "kind": "button",
+      "refersTo": "lang-toggle-active",
+      "description": "Two-cell PT/EN outline toggle; active cell is solid ink.",
+      "html": "<div class=\"ds-lang\"><button class=\"ds-lang-on\" aria-pressed=\"true\">pt</button><button aria-pressed=\"false\">en</button></div>",
+      "css": ".ds-lang { display: inline-flex; background: #fff; border: 1px solid #d5d8dc; border-radius: 6px; overflow: hidden; } .ds-lang button { width: 40px; height: 32px; background: transparent; color: #0b0d10; border: 0; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; } .ds-lang button + button { border-left: 1px solid #d5d8dc; } .ds-lang button:hover { background: #e6e8eb; } .ds-lang .ds-lang-on, .ds-lang .ds-lang-on:hover { background: #0b0d10; color: #fff; } .ds-lang button:focus-visible { outline: 2px solid #0b0d10; outline-offset: -2px; }"
+    },
+    {
+      "name": "Board Row",
+      "kind": "custom",
+      "refersTo": "board-row",
+      "description": "Ranked findings on the departures board: kind badge in its hue with icon, column badges, hue relevance bar; the second row is lit after a rerank.",
+      "html": "<ol class=\"ds-board\"><li class=\"ds-head\"><span>N°</span><span>Tipo</span><span>Achado</span><span style=\"text-align:right\">Relevância</span></li><li><div class=\"ds-row\" role=\"button\" tabindex=\"0\" style=\"--kind:#e76624\"><span class=\"ds-rank ds-rank-on\">01</span><span><span class=\"ds-kind\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m12 2 10 5-10 5L2 7z\"/><path d=\"m2 17 10 5 10-5\"/><path d=\"m2 12 10 5 10-5\"/></svg><em>Segmento</em></span></span><span class=\"ds-finding\">Média de unit_price é 23,8× maior com category = Electronics<span class=\"ds-cols\"><b>unit_price</b><b>category</b></span></span><span class=\"ds-rel\"><span class=\"ds-track\"><span style=\"width:100%\"></span></span>100</span></div></li><li class=\"ds-lit\"><div class=\"ds-row\" role=\"button\" tabindex=\"0\" style=\"--kind:#00a888\"><span class=\"ds-rank ds-rank-on\">02<small>↑3</small></span><span><span class=\"ds-kind\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"18\" cy=\"18\" r=\"3\"/><path d=\"M6 9v12M18 15V3\"/></svg><em>Relação</em></span></span><span class=\"ds-finding\">Quanto maior unit_price, maior tende a ser revenue<span class=\"ds-cols\"><b>unit_price</b><b>revenue</b></span></span><span class=\"ds-rel\"><span class=\"ds-track\"><span style=\"width:75%\"></span></span>75</span></div></li></ol>",
+      "css": ".ds-board { list-style: none; margin: 0; padding: 0; background: #0b0d10; color: #e6e8eb; border-radius: 10px; overflow: hidden; box-shadow: 0 24px 48px -28px rgba(11,13,16,0.7); } .ds-head, .ds-row { display: grid; grid-template-columns: 3.75rem 9rem minmax(0,1fr) 8.5rem; gap: 16px; align-items: center; padding: 0 20px; } .ds-head { padding-top: 10px; padding-bottom: 10px; background: #1c2127; color: #9aa0a6; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid #262c33; } .ds-board li { border-bottom: 1px solid #262c33; } .ds-row { padding-top: 14px; padding-bottom: 14px; cursor: pointer; transition: background-color 150ms; } .ds-row:hover, .ds-row:focus-visible { background: rgba(38,44,51,0.6); } .ds-row:focus-visible { outline: 2px solid #ffd400; outline-offset: -2px; } .ds-rank { display: flex; flex-direction: column; font-family: 'JetBrains Mono Variable', monospace; font-size: 15px; font-variant-numeric: tabular-nums; color: #9aa0a6; } .ds-rank small { font-size: 11px; } .ds-rank-on { color: #ffd400; } .ds-kind { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; border: 1px solid color-mix(in oklab, var(--kind) 45%, transparent); background: color-mix(in oklab, var(--kind) 14%, transparent); font-family: 'Inter Variable', sans-serif; font-size: 11.5px; font-weight: 500; color: #e6e8eb; } .ds-kind svg { color: var(--kind); } .ds-kind em { font-style: normal; } .ds-finding { font-family: 'Inter Variable', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.375; } .ds-cols { display: flex; gap: 4px; margin-top: 6px; } .ds-cols b { padding: 2px 6px; border-radius: 4px; background: #262c33; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; font-weight: 400; } .ds-rel { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-family: 'JetBrains Mono Variable', monospace; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-track { display: block; width: 56px; height: 6px; border-radius: 9999px; background: #262c33; overflow: hidden; } .ds-track span { display: block; height: 100%; background: var(--kind); } .ds-lit { background: #20242a; box-shadow: inset 0 0 0 1px rgba(255,212,0,0.8); }"
+    },
+    {
+      "name": "Boarding Pass",
+      "kind": "card",
+      "refersTo": "pass",
+      "description": "The dataset as a paper ticket: name, source badge, perforated figure cells with notches, KPI sparkline, findings distribution bar.",
+      "html": "<section class=\"ds-pass\"><div class=\"ds-pass-top\"><h3 class=\"ds-pass-name\">Pedidos de e-commerce</h3><p class=\"ds-pass-desc\">Pedidos com receita, canal, região e cliente.</p><span class=\"ds-stamp\">Dados sintéticos</span></div><div class=\"ds-perf\"><i></i><span class=\"ds-notch l\"></span><span class=\"ds-notch r\"></span></div><dl class=\"ds-cells\"><div><dt>Linhas</dt><dd>2.500</dd></div><div><dt>Colunas</dt><dd>12</dd></div><div class=\"ds-kpi\"><dt>Média de rating</dt><dd>3,74</dd><svg viewBox=\"0 0 100 24\" width=\"100%\" height=\"24\" aria-hidden=\"true\"><polyline fill=\"none\" stroke=\"#0b0d10\" stroke-width=\"1.25\" points=\"0,16 12,12 24,18 36,10 48,14 60,6 72,12 84,8 100,14\"/></svg></div></dl><div class=\"ds-perf\"><i></i><span class=\"ds-notch l\"></span><span class=\"ds-notch r\"></span></div><div class=\"ds-dist\"><span style=\"width:18%;background:#257de0\"></span><span style=\"width:37%;background:#f47230\"></span><span style=\"width:18%;background:#00b894\"></span><span style=\"width:18%;background:#6a4ce2\"></span><span style=\"width:9%;background:#ee7fac\"></span></div></section>",
+      "css": ".ds-pass { position: relative; max-width: 368px; background: #fff; color: #0b0d10; border-radius: 10px; box-shadow: 0 18px 40px -18px rgba(11,13,16,0.35); } .ds-pass-top { padding: 20px 24px 16px; } .ds-pass-name { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 2.3rem; font-weight: 600; line-height: 0.95; letter-spacing: 0.01em; text-transform: uppercase; } .ds-pass-desc { margin: 8px 0 0; font-size: 13.5px; line-height: 1.375; color: #5d636a; } .ds-stamp { display: inline-block; margin-top: 12px; padding: 0 6px; border: 1px solid #0b0d10; border-radius: 4px; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; } .ds-perf { position: relative; height: 1px; } .ds-perf i { display: block; margin: 0 16px; height: 1px; background-image: linear-gradient(to right, #9aa0a6 50%, transparent 50%); background-size: 8px 1px; background-repeat: repeat-x; } .ds-notch { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 9999px; background: #ecedef; transform: translateY(-50%); } .ds-notch.l { left: -10px; } .ds-notch.r { right: -10px; } .ds-cells { display: grid; grid-template-columns: 1fr 1fr; margin: 0; } .ds-cells div { padding: 16px 24px; } .ds-cells div:nth-child(2) { border-left: 1px solid #d5d8dc; } .ds-kpi { grid-column: span 2; border-top: 1px solid #d5d8dc; } .ds-cells dt { font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5d636a; } .ds-cells dd { margin: 4px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 2.25rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; } .ds-dist { display: flex; gap: 2px; height: 12px; margin: 20px 24px; border-radius: 9999px; overflow: hidden; } .ds-dist span { display: block; height: 100%; }"
+    },
+    {
+      "name": "Summary Card",
+      "kind": "card",
+      "refersTo": "summary-card",
+      "description": "Prose reading of the board: condensed title, AI source badge, clamped lead with key facts underlined in steel, read-full disclosure, footer note.",
+      "html": "<article class=\"ds-sum\"><header><h2>Resumo da análise</h2><span class=\"ds-src\">Escrito por IA · números conferidos</span></header><div class=\"ds-sum-body\"><p>A categoria <strong>unit_price 23,8× maior em Electronics</strong> evidencia que produtos eletrônicos têm média de 444,85, muito acima dos 18,72 de Books, e elevam a receita em <strong>24,8× maior</strong>.</p><button class=\"ds-more\">Ler resumo completo</button></div><footer>Os números vêm dos testes, não da IA.</footer></article>",
+      "css": ".ds-sum { max-width: 760px; background: #fff; color: #0b0d10; border: 1px solid #d5d8dc; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px -24px rgba(11,13,16,0.5); } .ds-sum header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 28px; border-bottom: 1px solid #d5d8dc; } .ds-sum h2 { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 1.55rem; font-weight: 600; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; } .ds-src { padding: 2px 8px; border-radius: 4px; background: #0b0d10; color: #fff; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; } .ds-sum-body { padding: 20px 28px; } .ds-sum-body p { margin: 0; max-width: 64ch; font-family: 'Inter Variable', sans-serif; font-size: 16px; line-height: 1.7; color: rgba(11,13,16,0.9); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; } .ds-sum-body strong { font-weight: 600; text-decoration: underline; text-decoration-color: #6b7178; text-decoration-thickness: 1px; text-underline-offset: 3px; } .ds-more { margin-top: 8px; padding: 0; background: none; border: 0; color: #5d636a; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; } .ds-more:hover { color: #0b0d10; } .ds-more:focus-visible { outline: 2px solid #0b0d10; outline-offset: 2px; } .ds-sum footer { padding: 10px 28px; border-top: 1px solid #d5d8dc; background: rgba(230,232,235,0.5); font-size: 12.5px; color: #5d636a; }"
+    },
+    {
+      "name": "Sample Tile",
+      "kind": "custom",
+      "refersTo": "sample-tile",
+      "description": "A sample dataset in the dark start-screen panel: icon block, name, description, mono badges, Open label; hover lights it yellow.",
+      "html": "<div class=\"ds-samples\"><button class=\"ds-tile\"><span class=\"ds-tile-top\"><span class=\"ds-ico\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/></svg></span><span><span class=\"ds-tile-name\">Pedidos de e-commerce</span><span class=\"ds-tile-about\">Pedidos com receita, canal, região e cliente, em 18 meses.</span></span></span><span class=\"ds-tile-foot\"><b>2,5 mil linhas</b><b>12 col.</b><span class=\"ds-open\">Abrir →</span></span></button></div>",
+      "css": ".ds-samples { padding: 16px; background: #0b0d10; border-radius: 10px; max-width: 360px; } .ds-tile { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 16px; background: #15181c; color: #e6e8eb; border: 1px solid #262c33; border-radius: 8px; text-align: left; cursor: pointer; transition: border-color 150ms, background-color 150ms, transform 150ms; } .ds-tile:hover { transform: translateY(-1px); border-color: rgba(255,212,0,0.7); background: rgba(38,44,51,0.6); } .ds-tile:focus-visible { outline: 2px solid #ffd400; outline-offset: 2px; } .ds-tile-top { display: flex; gap: 12px; align-items: flex-start; } .ds-ico { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 6px; background: #262c33; color: #e6e8eb; transition: background-color 150ms, color 150ms; } .ds-tile:hover .ds-ico { background: #ffd400; color: #0b0d10; } .ds-tile-name { display: block; font-size: 15.5px; font-weight: 500; line-height: 1.375; } .ds-tile-about { display: block; margin-top: 4px; font-size: 13px; line-height: 1.375; color: #9aa0a6; } .ds-tile-foot { display: flex; align-items: center; gap: 6px; } .ds-tile-foot b { padding: 2px 6px; border-radius: 4px; background: #262c33; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; font-weight: 400; } .ds-open { margin-left: auto; color: #9aa0a6; font-family: 'JetBrains Mono Variable', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; } .ds-tile:hover .ds-open { color: #ffd400; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departures Board",
+    "overview": "InsightMiner is a boarding pass and a live gate board set on a light paper ground. The board is an ink panel where every finding is a ranked row: rank, kind, the finding in plain words, its columns, and a relevance bar. The pass is a white paper ticket beside it that says what the dataset is: name at display scale, rows, columns, up to four KPI cells with sparklines, how the findings split by kind, and the column scan code, all divided by dashed perforations with punched notches. Above the board, a summary card reads the whole board in prose. Change and current selection are the only things that get yellow; when a filter reranks the board, the rows that moved stay lit until noticed.\n\nComponents are shadcn/ui (new-york, Radix) themed by two scopes rather than two modes: `:root` is the paper scope (ticket, summary, filters, header), and `.dark` is the board scope, applied only to the board section and the start-screen samples panel. The page is always light; the dark is an object on it. Each kind of finding carries a hue, but a hue never travels alone: it always comes with its lucide icon and its name.\n\nDensity is operational: hairline rules, small radii, monospace uppercase labels, tabular figures in every number, and a condensed grotesk reserved for things read from across the room. No sidebar, no card grid, no chart per tile; a chart lives inside an expanded row next to the computed evidence and the pandas expression that reproduces it. No gradients, no glow.",
+    "keyCharacteristics": [
+      "Ink board on paper ground; one alert yellow for change, current selection, active filters and the board's focus ring.",
+      "Five validated section hues, light and board steps, always paired with icon and label.",
+      "Barlow Condensed 600 uppercase for display figures; Inter for reading; JetBrains Mono for labels and data.",
+      "Tabular figures everywhere; ranks zero-padded (01, 02).",
+      "Small radii (4 to 10px); full curves only for notches, progress tracks and the distribution bar.",
+      "Motion is the board flipping: rows slide to their new rank, lit rows hold until noticed."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "Yellow means \"this changed\" or \"this is selected\". If a yellow element does not mark change, current or about-to-be-chosen selection, an active filter or focus on the board, it is wrong. Warnings are not yellow.", "section": "colors" },
+      { "name": "The Hue Travels With Its Name Rule", "body": "A section hue never appears without that section's icon and label nearby. A bar, badge or chart mark in a hue must be readable without seeing color.", "section": "colors" },
+      { "name": "The Finding Hue Rule", "body": "In a chart, the marks the finding is about take its section hue; everything else is chart context steel. Yellow appears only for a change point. Fills are flat (area at 10%, scatter at 55%); never gradients.", "section": "colors" },
+      { "name": "The Timetable Rule", "body": "Every number is tabular and set in mono or the condensed display. Ranks are two digits, zero-padded.", "section": "typography" },
+      { "name": "The Shouting Is For Figures Rule", "body": "The condensed uppercase display is for names, titles and figures read at a glance, never for sentences or buttons.", "section": "typography" },
+      { "name": "The Objects Lift, The Board Interior Sits Rule", "body": "A shadow belongs to a whole object on the paper. Rows, tiles, badges and charts inside the board stay flat.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep alert yellow (#ffd400) to change, current or about-to-be-chosen selection, active filters and focus on the board.",
+      "Do scope dark with `.dark` on a board-like object only; the page stays paper.",
+      "Do pair every section hue with its lucide icon and its name.",
+      "Do put new findings on the board as ranked rows on the shared row grid, with rank, kind, finding, columns and relevance.",
+      "Do set every number tabular, in JetBrains Mono or Barlow Condensed 600; zero-pad ranks.",
+      "Do divide ticket segments with the dashed perforation and notch the edges at the tear line; divide board rows with 1px hairlines.",
+      "Do animate reranks as position slides (600ms, cubic-bezier(0.16, 1, 0.3, 1)), detail expansion at 350ms on the same curve, exits as a 180ms fade, and honor reduced motion.",
+      "Do carry each finding's evidence, score arithmetic and reproducible pandas expression with its chart."
+    ],
+    "donts": [
+      "Don't build an admin-template dashboard: no sidebar, no card grid of charts, no chart per tile.",
+      "Don't use yellow for warnings, status or decoration.",
+      "Don't color chart series categorically or add a hue beyond the finding's own; context is steel.",
+      "Don't add gradients, glass or glow, or shadows inside the board.",
+      "Don't set sentences or buttons in the condensed display face.",
+      "Don't round past 10px except for notches, progress tracks and the distribution bar."
+    ]
+  }
+}

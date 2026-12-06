@@ -1,6 +1,9 @@
 agno==2.5.14
+fastapi==0.115.12
 groq==1.1.2
 matplotlib==3.10.1
 pandas==2.2.3
 python-dotenv==1.1.1
+python-multipart==0.0.20
 scipy==1.15.2
+uvicorn==0.34.2
