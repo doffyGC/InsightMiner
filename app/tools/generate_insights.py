@@ -11,7 +11,13 @@ CORR_DISAGREEMENT = 0.3  # Pearson vs Spearman gap that signals outliers distort
 SMALL_SAMPLE = 30      # below this, relationships are only indicative
 MAX_GROUPS = 8         # groups listed when comparing a numeric column across categories
 ID_UNIQUENESS = 0.95  # share of distinct values that makes a column look like an identifier
-DATE_FORMATS = ["%d/%m/%Y", "%Y-%m-%d", "%d/%m/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S"]
+# day-first before month-first: when both fit every value (all days <= 12) the Brazilian reading wins
+DATE_FORMATS = [
+    "%d/%m/%Y", "%m/%d/%Y", "%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%d.%m.%Y",
+    "%d/%m/%Y %H:%M:%S", "%m/%d/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
+    "%d/%m/%Y %H:%M", "%m/%d/%Y %H:%M", "%Y-%m-%d %H:%M",
+]
+DATE_SAMPLE = 500  # values used to pick the format; the winner then parses the whole column
 
 
 @dataclass
@@ -75,11 +81,16 @@ def pct(part, total) -> str:
 
 def parse_dates(series: pd.Series):
     """Return the series parsed as dates if at least 90% of its values parse, else None."""
-    values = series.dropna().astype(str)
+    values = series.dropna().astype(str).str.strip()
     if values.empty:
         return None
-    for fmt in DATE_FORMATS:
-        parsed = pd.to_datetime(values, format=fmt, errors="coerce")
+    # the format that reads the most values: trying them in order and stopping at the first
+    # that reads 90% would take 03/04/2025 as 3 April in a US file and lose every day > 12
+    sample = values.sample(min(len(values), DATE_SAMPLE), random_state=0)
+    rates = {fmt: pd.to_datetime(sample, format=fmt, errors="coerce").notna().mean() for fmt in DATE_FORMATS}
+    best = max(rates, key=rates.get)  # max keeps the first of equal rates
+    if rates[best] >= 0.9:
+        parsed = pd.to_datetime(values, format=best, errors="coerce")
         if parsed.notna().mean() >= 0.9:
             return parsed
     with warnings.catch_warnings():
@@ -228,6 +239,24 @@ def cross_insights(df: pd.DataFrame, profile: Profile) -> None:
                 profile.group_means.append(GroupMeans(num, cat, float(means.max() / means.min())))
 
 
+def column_kind(series: pd.Series) -> tuple[str, pd.Series | None]:
+    """
+    The technical kind of a column: "empty", "id", "numeric", "date", "categorical" or "text".
+    Date columns also return their parsed values.
+    """
+    if series.isna().all():
+        return "empty", None
+    if pd.api.types.is_integer_dtype(series) and looks_like_id(series):
+        return "id", None
+    if pd.api.types.is_numeric_dtype(series):
+        return "numeric", None
+    if (dates := parse_dates(series)) is not None:
+        return "date", dates
+    if series.nunique() <= MAX_CATEGORIES and series.nunique() < len(series):
+        return "categorical", None
+    return ("id" if looks_like_id(series) else "text"), None
+
+
 def profile_dataset(df: pd.DataFrame) -> Profile:
     rows = len(df)
     profile = Profile(rows=rows)
@@ -247,25 +276,19 @@ def profile_dataset(df: pd.DataFrame) -> Profile:
 
     for name in df.columns:
         series = df[name]
-        if series.isna().all():
-            profile.kinds[name] = "empty"
+        kind, dates = column_kind(series)
+        profile.kinds[name] = kind
+        if kind == "empty":
             profile.columns.append(f"'{name}' is completely empty.")
-        elif pd.api.types.is_integer_dtype(series) and looks_like_id(series):
-            profile.kinds[name] = "id"
-            profile.columns.extend(text_insights(name, series))
-        elif pd.api.types.is_numeric_dtype(series):
-            profile.kinds[name] = "numeric"
+        elif kind == "numeric":
             profile.columns.extend(numeric_insights(name, series))
             if is_irregular(series):
                 profile.irregular.append(name)
-        elif (dates := parse_dates(series)) is not None:
-            profile.kinds[name] = "date"
+        elif kind == "date":
             profile.columns.extend(date_insights(name, dates))
-        elif series.nunique() <= MAX_CATEGORIES and series.nunique() < rows:
-            profile.kinds[name] = "categorical"
+        elif kind == "categorical":
             profile.columns.extend(categorical_insights(name, series))
         else:
-            profile.kinds[name] = "id" if looks_like_id(series) else "text"
             profile.columns.extend(text_insights(name, series))
 
     cross_insights(df, profile)

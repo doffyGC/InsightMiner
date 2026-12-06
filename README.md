@@ -132,13 +132,56 @@ per run), and saves every answer and tool call to `outputs/evals/` for inspectio
 switching models: it calls the real API and uses tokens, and if the provider's rate limit is reached
 it stops and lists the cases that didn't run instead of counting them as failures.
 
+## Semantic layer
+Before analyzing a dataset, the engine works out what each column **means**, not only its type:
+
+| Role | Examples | Used as |
+|---|---|---|
+| `measure` | revenue, temperature, NPS | aggregated, by `sum` (revenue, quantities) or `mean` (prices, rates, readings) |
+| `dimension` | region, status, yes/no | to group and compare |
+| `time` | dates, timestamps, a year column | for trends and seasonality |
+| `identifier` | order id, customer code, zip code | counted, never summed |
+| `text` | comments | not aggregated |
+
+For each measure it also records the unit and whether higher is better, and it proposes the dataset's
+**KPIs** (total revenue, no-show rate, average waiting time...). The LLM proposes all of this from the
+column names and sample values, optionally guided by what the user said about their goal, and code
+checks it against the data. A role the values can't support falls back to a name-and-shape heuristic,
+and a KPI is kept only if code can compute it (no summing temperatures). Every rejection is recorded
+in `notes`.
+
+```python
+from app.semantic import infer_semantics
+semantics = infer_semantics(df, context="I manage the clinic and want fewer no-shows", language="pt")
+semantics.measures, semantics.kpis, semantics.notes
+```
+
+## Benchmark across domains
+`app/bench` generates six seeded datasets from different domains (e-commerce, HR, IoT sensors,
+satisfaction survey, clinic appointments, and a legacy logistics export with abbreviated headers like
+`vl_frete`). Each one has **insights planted on purpose** (a trend, a weekday peak, a level shift, a
+segment that differs, a Pareto concentration...) and the expected meaning of every column. They are
+written the way real exports look (US or Brazilian dates, `;` and decimal commas) and read back through
+the real loader.
+
+```bash
+python -m app.bench                      # heuristics only, offline
+python -m app.bench --llm -v             # with the LLM semantic layer, showing KPIs and notes
+python -m app.bench --export data/bench  # write the CSVs to try them in the chat
+```
+
+It reports how many column roles, aggregations and "higher is better" flags were right, and which
+planted insights the engine found or missed. Results are saved to `outputs/bench/`.
+
 ## Project structure
 ```
 app/
 ├── agents/     # Agno agent definition
+├── bench/      # Cross-domain benchmark: datasets with planted insights, scoring
 ├── cli/        # Interactive CLI (entry point)
 ├── core/       # LLM configuration
 ├── evals/      # Agent evaluation: cases with computed answers, checks, runner
+├── semantic/   # Column roles, units and KPIs: LLM proposal checked against the data
 ├── report/     # HTML report: chart selection, LLM text with number checks, rendering
 ├── services/   # DataFrame state
 └── tools/      # Tools available to the agent

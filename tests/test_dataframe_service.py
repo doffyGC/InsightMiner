@@ -20,7 +20,27 @@ def test_semicolon_with_decimal_comma(write_csv):
     df = dataframe_service.load_csv(path)
 
     assert df.shape == (2, 3)
-    assert df.loc[0, "preco"] == "1,5"
+    assert df["preco"].tolist() == [1.5, 10.25]
+    assert df["peso"].tolist() == [2.3, 1.0]
+
+
+def test_decimal_comma_with_thousands_and_missing(write_csv):
+    path = write_csv("salario;obs\n5.200,50;a\n;b\n980;c\n12.000,00;d\n")
+
+    df = dataframe_service.load_csv(path)
+
+    assert df["salario"].tolist()[0] == 5200.5
+    assert df["salario"].isna().tolist() == [False, True, False, False]
+    assert df["salario"].tolist()[2:] == [980.0, 12000.0]
+
+
+@pytest.mark.parametrize("values", [["1,5", "abc"], ["1,2,3", "4,5,6"], ["10,5 kg", "3,2 kg"]])
+def test_text_that_is_not_a_decimal_comma_number_stays_text(write_csv, values):
+    path = write_csv("x;y\n" + "\n".join(f"{v};1" for v in values) + "\n")
+
+    df = dataframe_service.load_csv(path)
+
+    assert df["x"].tolist() == values
 
 
 def test_comma_with_semicolon_inside_quotes(write_csv):

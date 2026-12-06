@@ -4,6 +4,7 @@ import pandas as pd
 CANDIDATE_SEPARATORS = [";", ",", "\t", "|"]
 ENCODINGS = ["utf-8-sig", "latin-1"]  # latin-1 covers CSVs exported by Excel in Portuguese
 SAMPLE_LINES = 50
+DECIMAL_COMMA_NUMBER = r"-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?"
 
 
 def detect_encoding(path: str) -> str:
@@ -35,6 +36,22 @@ def detect_separator(path: str, encoding: str) -> str:
     return best
 
 
+def convert_decimal_commas(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Turn text columns written as Brazilian numbers ('5.200,50', '0,5', '350') into numbers.
+    Only when every value fits and at least one has a decimal comma, so codes and labels stay text.
+    """
+    for column in df.select_dtypes(include="object").columns:
+        values = df[column].dropna().astype(str).str.strip()
+        if values.empty or not values.str.contains(",", regex=False).any():
+            continue
+        if values.str.fullmatch(DECIMAL_COMMA_NUMBER).all():
+            df[column] = pd.to_numeric(df[column].map(
+                lambda v: v if pd.isna(v) else str(v).strip().replace(".", "").replace(",", ".")
+            ))
+    return df
+
+
 class DataFrameService:
     def __init__(self):
         self.df = None
@@ -43,7 +60,7 @@ class DataFrameService:
     def load_csv(self, path: str):
         encoding = detect_encoding(path)
         sep = detect_separator(path, encoding)
-        self.df = pd.read_csv(path, sep=sep, encoding=encoding)
+        self.df = convert_decimal_commas(pd.read_csv(path, sep=sep, encoding=encoding))
         self.path = path
         return self.df
 
