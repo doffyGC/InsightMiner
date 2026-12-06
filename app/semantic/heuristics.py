@@ -33,7 +33,8 @@ WORSE_WORDS = {"custo", "cost", "despesa", "expense", "espera", "wait", "atraso"
                "latency", "latencia", "perda", "loss"}
 YES_NO = {"sim", "nao", "yes", "no", "true", "false", "s", "n", "y", "verdadeiro", "falso"}
 
-MAX_DIMENSION_VALUES = 100   # a text column with more distinct values than this is not for grouping
+MAX_DIMENSION_VALUES = 100   # a text column with more distinct values than this is not for grouping...
+DIMENSION_SHARE = 0.05       # ...unless that is still few for the number of rows
 MAX_DIMENSION_LENGTH = 40    # nor one whose values are long sentences
 MAX_DEFAULT_KPIS = 4
 
@@ -93,17 +94,20 @@ def column_semantics(name: str, series: pd.Series) -> ColumnSemantics:
         return ColumnSemantics(name, "identifier")
     if kind == "categorical" or is_yes_no(series):
         return ColumnSemantics(name, "dimension")
-    # text with many values: still a dimension if values are short labels that repeat (30 countries)
-    if s.nunique() <= MAX_DIMENSION_VALUES and s.str.len().mean() <= MAX_DIMENSION_LENGTH:
+    # text with many values: still a dimension if values are short labels that repeat
+    # (30 countries, 200 taxi zones in 6,000 rides)
+    many = max(MAX_DIMENSION_VALUES, DIMENSION_SHARE * len(s))
+    if s.nunique() <= many and s.nunique() <= 0.5 * len(s) and s.str.len().mean() <= MAX_DIMENSION_LENGTH:
         return ColumnSemantics(name, "dimension")
     return ColumnSemantics(name, "text")
 
 
 def default_kpis(df: pd.DataFrame, columns: dict[str, ColumnSemantics]) -> list[KPI]:
-    """Row count plus the first measures with their natural aggregation."""
+    """Row count plus the first measures with their natural aggregation, good-when-high ones first (revenue)."""
     kpis = [KPI("Rows", "count")]
-    for c in columns.values():
-        if c.role == "measure" and len(kpis) < MAX_DEFAULT_KPIS:
+    measures = sorted((c for c in columns.values() if c.role == "measure"), key=lambda c: c.higher_is_better is not True)
+    for c in measures:
+        if len(kpis) < MAX_DEFAULT_KPIS:
             label = "Total" if c.aggregation == "sum" else "Average"
             kpis.append(KPI(f"{label} {c.name}", c.aggregation, c.name, higher_is_better=c.higher_is_better))
     return kpis

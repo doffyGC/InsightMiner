@@ -74,9 +74,10 @@ Roles:
 - identifier: names an entity (order id, customer code, zip code, phone). Never summed or averaged.
 - text: free text such as comments. - empty: no values.
 
-Aggregation (measures only): "sum" when adding rows gives a meaningful total (revenue, quantities,
-hours worked, costs); "mean" when only an average makes sense (prices, rates, percentages, ages,
-scores, temperatures, durations, balances).
+Aggregation (required for every measure, null for other roles): "sum" when adding rows gives a
+meaningful total (revenue, freight value, quantities, weights shipped, hours worked, costs); "mean"
+when only an average makes sense (prices, rates, percentages, ages, scores, temperatures,
+durations, balances). It must agree with your KPIs: a KPI that sums a column needs "sum".
 higher_is_better: true or false only when a higher value is clearly good or bad for the
 business; otherwise null.
 

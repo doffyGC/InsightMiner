@@ -10,7 +10,7 @@ The agent has a set of tools over a pandas DataFrame:
 |---|---|
 | `load_dataset_tool` | Loads a CSV and returns its shape, columns and types |
 | `describe_data_tool` | Returns `df.describe()` statistics |
-| `generate_insights_tool` | Profiles every column (numeric, date, categorical, identifier) and finds outliers, dominant categories, date peaks and relationships between columns |
+| `generate_insights_tool` | Profiles every column and runs the [insight engine](#insight-engine): trends, level shifts, recurring peaks, group differences, concentration, relationships, outliers and data quality, ranked by relevance |
 | `query_data_tool` | Runs a pandas expression written by the agent over the **full** dataset |
 | `create_chart_tool` | Saves a bar, line, histogram or scatter chart (optionally filtered) as PNG in `outputs/` and returns the plotted numbers |
 | `generate_report_tool` | Builds a shareable HTML report of the whole dataset (see [Reports](#reports)) |
@@ -156,6 +156,37 @@ semantics = infer_semantics(df, context="I manage the clinic and want fewer no-s
 semantics.measures, semantics.kpis, semantics.notes
 ```
 
+## Insight engine
+`app/insights` is a catalog of detectors. Each one computes one kind of finding with pandas, checks it
+with a statistical test, and returns a structured `Insight`: a title with the key numbers, the facts
+behind them, an effect size, a reliability, the data for its chart (ready for a front end to draw) and
+a pandas expression that reproduces it.
+
+| Kind | Example | Check |
+|---|---|---|
+| `trend` | revenue per day went up 137% over 18 months | Spearman of the series against time, ≥ 10% change |
+| `change_point` | waiting time shifted from 37 to 52 min in July | a two-level step beats a straight line, Welch t-test |
+| `seasonality` | rides peak at 18h; passengers peak in July | Kruskal-Wallis on the detrended series |
+| `segment_gap` | freight is 3.3x higher for trucks than vans | Kruskal-Wallis, share of variance explained |
+| `pareto` | 20% of customers hold 67% of revenue | share of the top 20% |
+| `correlation` | longer routes arrive later | Spearman (Pearson only to flag distortions) |
+| `association` | late deliveries concentrate in the north | chi-square, Cramér's V |
+| `outliers` | 14 temperature spikes, extreme for their location | 3 IQR, globally or within the group that explains the measure |
+| `missing`, `duplicates` | rating missing in 7% of rows | data quality section |
+
+Detectors only use columns whose [role](#semantic-layer) fits: no trend of a zip code, no sum of a
+temperature. Findings are ranked by effect × reliability × weight of the kind, with a boost for KPI
+columns. Findings that tell the same story are folded under the strongest one (rows, quantity and
+revenue all growing; a diamond's carat, width and depth all correlating with price), and relations that
+are just a lookup table (a fixed price per plan) are stated but ranked low.
+
+```python
+from app.insights import find_insights
+analysis = find_insights(df)              # or find_insights(df, semantics)
+analysis.insights[0].title, analysis.insights[0].chart.rows
+[i.to_dict() for i in analysis.insights]  # JSON for the dashboard
+```
+
 ## Benchmark across domains
 `app/bench` generates six seeded datasets from different domains (e-commerce, HR, IoT sensors,
 satisfaction survey, clinic appointments, and a legacy logistics export with abbreviated headers like
@@ -170,8 +201,19 @@ python -m app.bench --llm -v             # with the LLM semantic layer, showing 
 python -m app.bench --export data/bench  # write the CSVs to try them in the chat
 ```
 
-It reports how many column roles, aggregations and "higher is better" flags were right, and which
-planted insights the engine found or missed. Results are saved to `outputs/bench/`.
+It reports how many column roles, aggregations and "higher is better" flags were right, which planted
+insights the engine found or missed, and how many patterns it reported in a seventh dataset of pure
+noise (every one a false positive). `--engine profile` runs the old profile for comparison. Results are
+saved to `outputs/bench/`.
+
+| Engine | Planted insights found | False patterns in noise |
+|---|---|---|
+| Old profile (`generate_insights`, before the loader fixes) | 12/29 | — |
+| Insight engine | 34/34 | 0 |
+
+The engine was also checked on public datasets it was not built against (seaborn's tips, titanic,
+flights, diamonds, taxis and penguins), which is where the year + month time axis, the detrended
+seasonality and the grouping of near-identical measures came from.
 
 ## Project structure
 ```
@@ -181,6 +223,7 @@ app/
 ├── cli/        # Interactive CLI (entry point)
 ├── core/       # LLM configuration
 ├── evals/      # Agent evaluation: cases with computed answers, checks, runner
+├── insights/   # Insight engine: detectors, statistical checks, ranking, chart data
 ├── semantic/   # Column roles, units and KPIs: LLM proposal checked against the data
 ├── report/     # HTML report: chart selection, LLM text with number checks, rendering
 ├── services/   # DataFrame state

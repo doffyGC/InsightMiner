@@ -7,6 +7,7 @@ from app.services.dataframe_services import dataframe_service
 def reset_dataset():
     # the service is a module-level singleton, so clear it between tests
     dataframe_service.df = dataframe_service.path = None
+    dataframe_service.use_llm_semantics = False  # never call the API from tests
     yield
     dataframe_service.df = dataframe_service.path = None
 

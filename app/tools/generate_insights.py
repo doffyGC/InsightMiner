@@ -67,8 +67,10 @@ class Profile:
     def columns_of(self, kind: str) -> list[str]:
         return [name for name, k in self.kinds.items() if k == kind]
 
-    def text(self) -> str:
-        sections = [("Overview", self.overview), ("Columns", self.columns), ("Relationships", self.relationships)]
+    def text(self, relationships: bool = True) -> str:
+        sections = [("Overview", self.overview), ("Columns", self.columns)]
+        if relationships:
+            sections.append(("Relationships", self.relationships))
         return "\n\n".join(
             f"## {title}\n" + "\n".join(f"- {line}" for line in lines)
             for title, lines in sections if lines
@@ -299,16 +301,30 @@ def profile_dataset(df: pd.DataFrame) -> Profile:
 
 def generate_insights_tool() -> str:
     """
-    Profile the whole dataset and return factual insights: column types, distributions,
-    dominant categories, date ranges and peaks, outliers, missing values, duplicates,
-    correlations and relationships between columns.
+    Analyze the whole dataset and return factual insights, most relevant first: what the
+    dataset is about and its KPIs, then trends, level shifts, weekday/hour/month patterns,
+    differences between groups, concentration (Pareto), relationships, outliers and data quality.
     Use the result to write a clear summary for the user, and use query_data_tool to dig deeper.
     """
+    from app.insights import find_insights  # the engine imports this module's helpers
+    from app.insights.model import fmt
+
     try:
         df = dataframe_service.get_df()
         if len(df) == 0:
             return "The dataset is empty."
-        return profile_dataset(df).text()
+        semantics = dataframe_service.semantics()
+        analysis = find_insights(df, semantics)
+        parts = [profile_dataset(df).text(relationships=False)]
+        if semantics.domain or semantics.kpis:
+            about = [f"Domain: {semantics.domain}. Each row is {semantics.row_grain}."] if semantics.domain else []
+            about += [f"KPI {k.name}: {pct(k.value, 1) if k.aggregation == 'share' else fmt(k.value)}"
+                      for k in semantics.kpis]
+            parts.append("## About the data\n" + "\n".join(f"- {line}" for line in about))
+        parts.append(analysis.text())
+        if len(df) < SMALL_SAMPLE:
+            parts.append(f"Only {len(df)} rows: these findings are indicative, not statistically reliable.")
+        return "\n\n".join(parts)
 
     except Exception as e:
         return f"Error generating insights: {str(e)}"

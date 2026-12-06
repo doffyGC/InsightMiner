@@ -3,12 +3,14 @@ Benchmark across domains: does the engine understand columns it has never seen, 
 find the insights planted in the data? Every dataset goes through the real CSV loader.
 """
 import tempfile
+import time
 from dataclasses import dataclass, field
 
 import pandas as pd
 
 from app.bench.datasets import BenchDataset, Expected, all_datasets
-from app.bench.findings import Finding, Score, findings_from_profile, score_findings
+from app.bench.findings import Finding, Score, findings_from_insights, findings_from_profile, score_findings
+from app.insights import find_insights
 from app.semantic import DatasetSemantics, infer_semantics
 from app.services.dataframe_services import DataFrameService
 from app.tools.generate_insights import profile_dataset
@@ -62,6 +64,11 @@ def score_semantics(semantics: DatasetSemantics, expected: dict[str, Expected]) 
     return score
 
 
+# patterns, as opposed to data quality or extreme values: reporting one in pure noise is a false positive
+PATTERN_KINDS = {"trend", "change_point", "seasonality", "segment_gap", "correlation", "pareto", "association"}
+ENGINES = ("insights", "profile")
+
+
 @dataclass
 class DatasetResult:
     name: str
@@ -72,20 +79,35 @@ class DatasetResult:
     semantic_source: str
     notes: list[str] = field(default_factory=list)
     kpis: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    seconds: float = 0.0
+
+    @property
+    def false_positives(self) -> list[Finding]:
+        """Patterns reported in a dataset where none were planted."""
+        if self.insights.found or self.insights.missed:
+            return []
+        return [f for f in self.insights.extra if f.kind in PATTERN_KINDS]
 
 
-def run_dataset(dataset: BenchDataset, use_llm: bool = False, propose=None) -> DatasetResult:
+def run_dataset(dataset: BenchDataset, use_llm: bool = False, propose=None, engine: str = "insights") -> DatasetResult:
     df = load(dataset)
     semantics = infer_semantics(df, use_llm=use_llm, propose=propose)
-    reported: list[Finding] = findings_from_profile(df, profile_dataset(df))
+    start, errors = time.perf_counter(), []
+    if engine == "profile":
+        reported: list[Finding] = findings_from_profile(df, profile_dataset(df))
+    else:
+        analysis = find_insights(df, semantics)
+        reported, errors = findings_from_insights(analysis.insights), analysis.errors
     return DatasetResult(
         dataset.name, dataset.domain, len(df),
         score_semantics(semantics, dataset.columns),
         score_findings(dataset.planted, reported),
         semantics.source, semantics.notes,
         [f"{k.name} = {k.value:g}" for k in semantics.kpis],
+        errors, round(time.perf_counter() - start, 2),
     )
 
 
-def run_bench(use_llm: bool = False, only: str = "") -> list[DatasetResult]:
-    return [run_dataset(d, use_llm) for d in all_datasets() if only.lower() in d.name.lower()]
+def run_bench(use_llm: bool = False, only: str = "", engine: str = "insights") -> list[DatasetResult]:
+    return [run_dataset(d, use_llm, engine=engine) for d in all_datasets() if only.lower() in d.name.lower()]

@@ -423,7 +423,43 @@ def logistics(seed: int = 6) -> BenchDataset:
     )
 
 
-GENERATORS = [ecommerce, hr, iot, survey, clinic, logistics]
+def noise(seed: int = 7) -> BenchDataset:
+    """
+    Independent random columns and nothing planted: every pattern reported here is a false
+    positive. It measures how often the engine sees things that aren't there.
+    """
+    rng = np.random.default_rng(seed)
+    n = 2000
+    dates = sample_days(rng, "2025-01-01", "2025-12-31", n, lambda d: np.ones(len(d)))
+    df = pd.DataFrame({
+        "registro": np.arange(1, n + 1),
+        "data": dates.dt.strftime("%d/%m/%Y"),
+        "grupo": rng.choice(list("ABCD"), size=n),
+        "categoria": rng.choice([f"Cat {i}" for i in range(1, 7)], size=n),
+        "loja": rng.choice([f"Loja {i:02d}" for i in range(1, 13)], size=n),
+        "medida_a": np.round(rng.normal(100, 15, n), 2),
+        "medida_b": np.round(rng.lognormal(3, 0.8, n), 2),
+        "medida_c": np.round(rng.uniform(0, 50, n), 2),
+        "medida_d": rng.poisson(4, n),
+    })
+    return BenchDataset(
+        "ruido", "none (pure noise)", df, sep=";", decimal=",",
+        columns={
+            "registro": role("identifier"),
+            "data": role("time"),
+            "grupo": role("dimension"),
+            "categoria": role("dimension"),
+            "loja": role("dimension"),
+            "medida_a": role("measure"),
+            "medida_b": role("measure"),
+            "medida_c": role("measure"),
+            "medida_d": role("measure"),
+        },
+        planted=[],
+    )
+
+
+GENERATORS = [ecommerce, hr, iot, survey, clinic, logistics, noise]
 
 
 def all_datasets() -> list[BenchDataset]:

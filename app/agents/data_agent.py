@@ -69,11 +69,17 @@ def dataset_context() -> str:
             "and load it with load_dataset_tool."
         )
     df = dataframe_service.df
-    return (
+    context = (
         f"Currently loaded dataset: {dataframe_service.path} ({df.shape[0]} rows, {df.shape[1]} columns).\n"
         f"Columns:\n{dataframe_service.schema()}\n"
         "Use these exact column names. Load another file only if the user asks for it."
     )
+    # once insights ran, the column meanings are known: say how each measure aggregates
+    if (semantics := dataframe_service.cached_semantics()) is not None:
+        context += (
+            f"\n\nWhat the columns mean (sum only measures marked 'sum'; average the others):\n{semantics.text()}"
+        )
+    return context
 
 
 def build_instructions() -> str:

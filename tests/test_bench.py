@@ -141,6 +141,14 @@ def test_heuristic_bench_does_not_regress():
     results = run_bench(use_llm=False)
     roles = sum(r.semantics.roles[0] for r in results) / sum(r.semantics.roles[1] for r in results)
     found = sum(len(r.insights.found) for r in results)
+    planted = sum(len(r.insights.found) + len(r.insights.missed) for r in results)
 
     assert roles >= 0.95
-    assert found >= 20
+    assert found == planted == 34
+    assert not [f for r in results for f in r.false_positives]
+    assert not [e for r in results for e in r.errors]
+
+
+def test_old_profile_engine_still_runs():
+    results = run_bench(use_llm=False, only="ecommerce", engine="profile")
+    assert len(results[0].insights.found) >= 3

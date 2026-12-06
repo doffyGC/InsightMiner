@@ -1,12 +1,17 @@
 import numpy as np
 import pandas as pd
-from app.tools.generate_insights import generate_insights_tool
+from app.tools.generate_insights import generate_insights_tool, profile_dataset
 from app.tools.load_dataset import load_dataset_tool
 
 
 def insights_for(use_df, df: pd.DataFrame) -> str:
     use_df(df)
     return generate_insights_tool()
+
+
+def relationships_for(df: pd.DataFrame) -> str:
+    """The old profile, still used by the HTML report."""
+    return profile_dataset(df).text()
 
 
 def test_empty_dataset(use_df):
@@ -98,7 +103,7 @@ def test_strong_correlation(use_df):
     x = np.arange(20) * 3.5
     df = pd.DataFrame({"x": x, "y": x * 2 + 1.0, "z": [5.0, 1.0] * 10})
 
-    result = insights_for(use_df, df)
+    result = relationships_for(df)
 
     assert "Strong positive correlation between 'x' and 'y' (Pearson 1.00, Spearman 1.00)." in result
     assert "Outliers distort" not in result
@@ -109,7 +114,7 @@ def test_correlation_hidden_by_outliers(use_df):
     x = np.arange(30) * 1.5
     y = x * 2 + 1
     y[-3:] = 10_000  # a few huge values drag Pearson down (0.53) but keep the order (Spearman 1.00)
-    result = insights_for(use_df, pd.DataFrame({"x": x, "y": y}))
+    result = relationships_for(pd.DataFrame({"x": x, "y": y}))
 
     line = next(l for l in result.splitlines() if "correlation between 'x' and 'y'" in l)
     assert line.startswith("- Strong positive correlation")
@@ -119,7 +124,7 @@ def test_correlation_hidden_by_outliers(use_df):
 def test_no_correlation_on_few_rows(use_df):
     df = pd.DataFrame({"x": [1.5, 2.5, 3.5], "y": [2.0, 4.0, 6.0]})
 
-    assert "correlation" not in insights_for(use_df, df)
+    assert "correlation" not in relationships_for(df)
 
 
 def test_category_concentration(use_df):
@@ -128,7 +133,7 @@ def test_category_concentration(use_df):
         "canal": ["Loja"] * 10 + ["Online"] * 10,
     })
 
-    result = insights_for(use_df, df)
+    result = relationships_for(df)
 
     assert "Among 'regiao' = 'Norte', 'canal' = 'Loja' is 100% vs 50% overall (10 records)." in result
 
@@ -139,7 +144,7 @@ def test_group_means_list_every_group(use_df):
         "preco": [80.0, 40.0, 30.0] * 4,
     })
 
-    result = insights_for(use_df, df)
+    result = relationships_for(df)
 
     assert "Average 'preco' varies by 'regiao': 'Sudeste' 80.00, 'Sul' 40.00, 'Norte' 30.00." in result
 
@@ -149,7 +154,8 @@ def test_small_sample_caveat():
 
     result = generate_insights_tool()
 
-    assert "Only 11 rows: these relationships are indicative" in result
+    assert "Only 11 rows: these findings are indicative" in result
+    assert "No clear pattern stands out" in result
 
 
 def test_sales_sample_finds_planted_patterns():
@@ -161,6 +167,12 @@ def test_sales_sample_finds_planted_patterns():
     assert "'pedido' has an almost unique value per row" in result
     assert "'receita' is skewed to the right" in result
     assert "'desconto' is constant (0)" in result
-    assert "Among 'regiao' = 'Norte', 'canal' = 'Loja' is 96%" in result
-    assert "Strong positive correlation between 'qtd' and 'receita' (Pearson 0.09, Spearman 0.80). Outliers distort" in result
+    assert "KPI Total receita: 321,281" in result
+    findings = result.split("## Key findings")[1]
+    assert "among regiao = Norte, canal = Loja is 96%" in findings
+    assert ("Strong positive relationship between qtd and receita (Spearman 0.80, Pearson 0.09)" in findings
+            and "Extreme values distort Pearson" in findings)
+    assert "Average preco varies by regiao: highest for Sudeste" in findings
+    assert "canal is missing in 9.2% of rows" in result
     assert "Only" not in result
+    assert "## Relationships" not in result  # replaced by the ranked findings

@@ -75,6 +75,11 @@ def score_findings(planted: list[Finding], reported: list[Finding]) -> Score:
     return score
 
 
+def findings_from_insights(insights) -> list[Finding]:
+    """What the insight engine (app.insights) reports, in the shared vocabulary."""
+    return [finding(m.kind, *m.columns, **m.detail) for i in insights for m in i.family()]
+
+
 def findings_from_profile(df: pd.DataFrame, profile: Profile) -> list[Finding]:
     """What the current profile (generate_insights) reports, in the shared vocabulary."""
     found = []

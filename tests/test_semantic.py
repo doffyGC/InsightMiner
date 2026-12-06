@@ -135,6 +135,20 @@ def test_aggregation_is_dropped_for_non_measures():
     assert with_proposal(proposal(columns=columns)).columns["canal"].aggregation is None
 
 
+def test_sum_kpi_fills_a_blank_aggregation_but_not_an_explicit_mean():
+    columns = proposal().columns
+    columns[2] = ColumnProposal(name="nps", role="measure", aggregation=None, description="")
+    kpis = [KPIProposal(name="NPS total", aggregation="sum", column="nps"),
+            KPIProposal(name="Temperatura total", aggregation="sum", column="temperatura")]
+
+    semantics = with_proposal(proposal(columns=columns, kpis=kpis))
+
+    assert semantics.columns["nps"].aggregation == "sum"  # blank: the KPI decides
+    assert semantics.columns["temperatura"].aggregation == "mean"  # explicit mean wins
+    assert [k.name for k in semantics.kpis] == ["NPS total"]
+    assert any("averaged, not summed" in n for n in semantics.notes)
+
+
 def test_kpi_values_match_ignoring_case_and_accents():
     kpi = KPIProposal(name="Taxa de não", aggregation="share",
                       match=[ConditionProposal(column="recomendaria", op="in", values=["nao"])])

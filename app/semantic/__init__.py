@@ -45,6 +45,16 @@ def from_proposal(df: pd.DataFrame, proposal: SemanticProposal, heuristic: Datas
             notes.append(f"'{name}': the model didn't describe it, kept the heuristic guess.")
             columns[name] = fallback
 
+    # a KPI summing a measure whose aggregation the model left blank tells us the measure adds up;
+    # an explicit "mean" is kept, and the sum KPI is then refused below
+    explicit = {c.name: c.aggregation for c in proposal.columns}
+    for k in proposal.kpis:
+        column = columns.get(k.column) if k.column else None
+        if (k.aggregation == "sum" and column is not None and column.role == "measure"
+                and explicit.get(k.column) is None and column.aggregation != "sum"):
+            column.aggregation = "sum"
+            notes.append(f"'{k.column}': aggregation set to sum, as KPI '{k.name}' sums it.")
+
     kpis = []
     for k in proposal.kpis:
         try:
