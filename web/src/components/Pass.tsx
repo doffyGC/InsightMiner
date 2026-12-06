@@ -1,6 +1,8 @@
+import { Pencil } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import type { Column, Dashboard, Lang, Section } from '../api'
+import type { Column, Dashboard, Lang, Profile, Section } from '../api'
 import { formatKpi, formatNumber } from '../format'
 import type { Strings } from '../i18n'
 import { SECTIONS, SECTION_ICON, sectionColor } from '../sections'
@@ -99,7 +101,66 @@ function Distribution({ data, onSection, t }: { data: Dashboard; onSection: (s: 
   )
 }
 
-export function Pass({ data, onSection, lang, t }: { data: Dashboard; onSection: (s: Section) => void; lang: Lang; t: Strings }) {
+/** Who the board is ordered for, and how the question was understood. */
+function ProfileBlock({ profile, onEdit, t }: { profile: Profile; onEdit: () => void; t: Strings }) {
+  const empty = profile.goal === 'overview' && !profile.focus.length && !profile.question && profile.role === 'other'
+  const asked = [...(profile.asked_columns ?? []), ...(profile.asked_kinds ?? []).map((k) => t.kindNames[k] ?? k)]
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <p className="label text-muted-foreground">{t.profileTitle}</p>
+        <Button variant="ghost" size="sm" className="label -mr-2 h-7 px-2" onClick={onEdit}>
+          <Pencil aria-hidden />
+          {t.editProfile}
+        </Button>
+      </div>
+      {empty ? (
+        <p className="mt-1 text-[13px] text-muted-foreground">{t.noProfile}</p>
+      ) : (
+        <div className="mt-1.5 flex flex-col gap-2 text-[13.5px]">
+          <p>
+            {profile.role !== 'other' && <span className="font-medium">{t.roleNames[profile.role]} · </span>}
+            {t.goalNames[profile.goal]}
+          </p>
+          {profile.focus.length > 0 && (
+            <p className="flex flex-wrap gap-1">
+              {profile.focus.map((c) => (
+                <Badge key={c} className="rounded-sm px-1.5 font-mono text-[11px] font-normal">
+                  {c}
+                </Badge>
+              ))}
+            </p>
+          )}
+          {profile.question && (
+            <div className="rounded-md bg-muted px-2.5 py-2">
+              <p className="leading-snug">“{profile.question}”</p>
+              {asked.length > 0 && (
+                <p className="mt-1 text-[12px] text-muted-foreground">
+                  {t.understood}: <span className="font-mono">{asked.join(', ')}</span>
+                  {profile.read_by && <> · {profile.read_by === 'llm' ? t.readByAi : t.readByWords}</>}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Pass({
+  data,
+  onSection,
+  onEditProfile,
+  lang,
+  t,
+}: {
+  data: Dashboard
+  onSection: (s: Section) => void
+  onEditProfile: () => void
+  lang: Lang
+  t: Strings
+}) {
   const { dataset } = data
   const filtered = dataset.filtered_rows !== dataset.rows
   // the row count already has its own cell
@@ -179,6 +240,10 @@ export function Pass({ data, onSection, lang, t }: { data: Dashboard; onSection:
       <Perforation />
       <div className="px-6 py-5">
         <Distribution data={data} onSection={onSection} t={t} />
+      </div>
+      <Perforation />
+      <div className="px-6 py-4">
+        <ProfileBlock profile={data.profile} onEdit={onEditProfile} t={t} />
       </div>
       <Perforation />
       <div className="hidden px-6 pt-4 pb-5 lg:block">

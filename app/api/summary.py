@@ -65,7 +65,8 @@ def facts_text(dashboard: dict) -> str:
     if not analysis:
         lines.append("- None: no trend, group difference, concentration or relationship passed the tests.")
     for n, i in enumerate(analysis[:MAX_FINDINGS], 1):
-        lines.append(f"{n}. [{i['kind_label']}] {i['headline']}. {i['sentence']}")
+        mark = " [bears on the reader's question]" if i.get("answers_question") else ""
+        lines.append(f"{n}. [{i['kind_label']}] {i['headline']}. {i['sentence']}{mark}")
         lines.extend(f"   Same story: {r['headline']}." for r in i["related"][:3])
     if quality:
         lines.append("\n## Data quality")
@@ -73,6 +74,39 @@ def facts_text(dashboard: dict) -> str:
     if dashboard["warnings"]:
         lines.append("\n## Caveats")
         lines.extend(f"- {w}" for w in dashboard["warnings"])
+    return "\n".join(lines)
+
+
+ROLE_VOICE = {
+    "manager": "A manager who will decide with this data. Plain language: lead with what matters for "
+               "decisions and explain strength of evidence in words, without statistical jargon.",
+    "analyst": "A data analyst. Be precise: name the measures behind each finding (Spearman, variance "
+               "explained, share) and say which checks in the data would come next.",
+    "researcher": "A researcher. Stress reliability: sample sizes, possible confounders, and what this "
+                  "observational data cannot support.",
+}
+GOAL_TEXT = {
+    "performance": "follow performance over time (trends, shifts, seasonality)",
+    "compare": "compare groups and segments",
+    "drivers": "understand what drives or relates to the key measures",
+    "problems": "find problems: anomalies, extreme values and data quality issues",
+}
+
+
+def profile_context(dashboard: dict) -> str:
+    """The check-in, as a brief for the writer. The findings are already reordered for it."""
+    p = dashboard.get("profile") or {}
+    lines = []
+    if p.get("role") in ROLE_VOICE:
+        lines.append(f"Reader: {ROLE_VOICE[p['role']]}")
+    if p.get("goal") in GOAL_TEXT:
+        lines.append(f"They want to {GOAL_TEXT[p['goal']]}; the findings are already ordered for that.")
+    if p.get("focus"):
+        lines.append(f"Columns they care about: {', '.join(p['focus'])}.")
+    if p.get("question"):
+        lines.append(f'Their question: "{p["question"]}". Open paragraph 2 by answering it directly, using the '
+                     "findings marked [bears on the reader's question] first. If the findings can't answer it, "
+                     "say so plainly and say what data or analysis would.")
     return "\n".join(lines)
 
 
@@ -112,6 +146,19 @@ def template_summary(dashboard: dict) -> Summary:
                          f"{d['columns']} colunas.",
                    f"The {d['name']} dataset has {num(d['filtered_rows'], lang)} rows analyzed and {d['columns']} columns.")
     paragraphs = []
+    question = (dashboard.get("profile") or {}).get("question")
+    if question:
+        # the reader asked something: the first paragraph answers it with the findings about it
+        about = [i for i in analysis + quality if i.get("answers_question")][:3]
+        asked = pick(lang, f"Sobre sua pergunta (“{question}”): ", f"On your question (“{question}”): ")
+        if about:
+            paragraphs.append(asked + " ".join(f"**{i['headline']}**. {i['sentence']}" for i in about[:1])
+                              + "".join(f" {i['headline']}." for i in about[1:]))
+        else:
+            paragraphs.append(asked + pick(lang, "nenhum achado trata diretamente do que foi perguntado; os mais "
+                                                 "fortes do conjunto vêm a seguir.",
+                                           "no finding speaks directly to it; the strongest ones in the "
+                                           "dataset follow."))
     if analysis:
         lead = analysis[0]
         paragraphs.append(f"{opening} " + pick(lang, f"O achado mais forte: **{lead['headline']}**. {lead['sentence']}",

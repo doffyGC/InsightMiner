@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { api, type Filters, type Lang, type Summary } from '../api'
+import { api, type Filters, type Lang, type Profile, type Summary } from '../api'
 import type { Strings } from '../i18n'
 
 /** **bold** in the summary marks the key facts; everything else is plain text. */
@@ -25,6 +25,7 @@ const lead = (s: Summary) => (s.source === 'llm' && s.paragraphs.length > 2 ? 1 
 interface Props {
   session: string
   filters: Filters
+  profile: Profile | null
   lang: Lang
   t: Strings
 }
@@ -33,21 +34,21 @@ interface Props {
  * A prose reading of the whole board. The version assembled from the findings shows at once;
  * the AI's version replaces it when it arrives, after its numbers are checked against the facts.
  */
-export function SummaryCard({ session, filters, lang, t }: Props) {
+export function SummaryCard({ session, filters, profile, lang, t }: Props) {
   const [summary, setSummary] = useState<Summary | null>(null)
   const [writing, setWriting] = useState(false)
   const [full, setFull] = useState(false)
   const ticket = useRef(0)
-  const key = JSON.stringify(filters)
+  const key = JSON.stringify({ filters, profile })
 
   const run = useCallback(
     async (withTemplate: boolean) => {
       const mine = ++ticket.current
-      const active: Filters = JSON.parse(key)
+      const { filters: active, profile: reader } = JSON.parse(key) as { filters: Filters; profile: Profile | null }
       if (withTemplate) {
         setSummary(null)
         try {
-          const quick = await api.summary(session, active, lang, false)
+          const quick = await api.summary(session, active, lang, false, reader)
           if (mine === ticket.current) setSummary(quick)
         } catch {
           /* the board shows its own error */
@@ -55,7 +56,7 @@ export function SummaryCard({ session, filters, lang, t }: Props) {
       }
       setWriting(true)
       try {
-        const written = await api.summary(session, active, lang, true)
+        const written = await api.summary(session, active, lang, true, reader)
         if (mine === ticket.current) setSummary(written)
       } catch {
         /* keep the assembled version */

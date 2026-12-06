@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, CornerDownRight } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronsUp, Copy, CornerDownRight, MessageCircleQuestion } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
@@ -75,7 +75,8 @@ function Relevance({ insight, t, lang }: { insight: Insight; t: Strings; lang: L
 function scoreLine(i: Insight, lang: Lang, t: Strings) {
   const f = (v: number) => formatNumber(v, lang)
   const parts = [i.effect, i.reliability, i.weight, ...(i.boost !== 1 ? [i.boost] : [])].map(f).join(' × ')
-  return `${parts} = ${f(i.score)} → ${Math.round(i.relevance * 100)} (${t.relativeTop})`
+  const fit = i.fit !== 1 ? ` × ${f(i.fit)} ${t.profileFactor}` : ''
+  return `${parts}${fit} = ${f(i.score * i.fit)} → ${Math.round(i.relevance * 100)} (${t.relativeTop})`
 }
 
 const isShare = (key: string) => key.includes('share') || key === 'change' || key === 'eta_squared'
@@ -227,7 +228,24 @@ export function Board({ insights, rankOf, openId, onToggle, onOpen, movement, on
                     <span className="mt-1.5 flex flex-wrap items-center gap-1.5 md:hidden">
                       <KindBadge insight={insight} compact />
                     </span>
-                    {fresh && <span className="label mt-1 inline-block rounded-sm bg-alert px-1.5 text-ink">{t.newRow}</span>}
+                    {(fresh || insight.answers_question || insight.fit > 1) && (
+                      <span className="mt-1.5 flex flex-wrap gap-1.5">
+                        {fresh && <span className="label inline-block rounded-sm bg-alert px-1.5 text-ink">{t.newRow}</span>}
+                        {insight.answers_question ? (
+                          <Badge variant="outline" className="rounded-sm px-1.5 text-[11.5px] font-normal">
+                            <MessageCircleQuestion aria-hidden />
+                            {t.answersQuestion}
+                          </Badge>
+                        ) : (
+                          insight.fit > 1 && (
+                            <Badge variant="outline" className="rounded-sm px-1.5 text-[11.5px] font-normal text-muted-foreground">
+                              <ChevronsUp aria-hidden />
+                              {t.forYou}
+                            </Badge>
+                          )
+                        )}
+                      </span>
+                    )}
                   </span>
                   <span className="hidden min-w-0 flex-wrap gap-1 xl:flex" title={insight.columns.join(' · ')}>
                     {insight.columns.slice(0, 3).map((c) => (

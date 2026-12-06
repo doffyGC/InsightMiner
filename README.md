@@ -115,6 +115,19 @@ the LLM's version replaces it when ready, after every number in it is checked ag
 (one rewrite if any doesn't match; leftovers are flagged on screen). Without an LLM, the assembled
 version stays.
 
+**Check-in.** Each analysis opens with three quick, skippable questions: who is reading
+(manager, analyst, researcher), what for (overview, performance, comparing groups, what drives a
+measure, finding problems), which columns matter, and an optional question in their own words. The
+answers reorder the board and steer the summary; they never change a number. Each finding's score is
+multiplied by a `fit` computed by code (`app/insights/profile.py`) and shown in its arithmetic:
+
+    fit = goal weight of the kind x focus boost x question boost
+
+The free-text question is read once at check-in: the LLM proposes which columns and kinds of finding
+it is about ("who misses appointments?" → `compareceu`, segment differences) and code keeps only
+existing columns and known kinds; without an LLM, words are matched to column names and keywords.
+Findings about the question are marked on the board, and the summary opens by answering it.
+
 ```bash
 python -m uvicorn app.api.server:app --port 8000   # API
 cd web && npm install && npm run dev               # front end on http://localhost:5173
@@ -129,6 +142,8 @@ cd web && npm install && npm run dev               # front end on http://localho
   so every number on screen comes from code. Datasets stay in memory while the server runs.
 - **Front end** (`web/`, Vite + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui + Recharts +
   Motion): only draws what the API sends; it never computes a number.
+- `POST /api/checkin/{id}` validates the check-in and reads the question; the page sends the result
+  back as `profile` with each dashboard and summary request.
 - `POST /api/summary/{id}` returns the summary for the current filters and language; `llm=false`
   gives the assembled version instantly. Summaries are cached per session, filters and language.
 

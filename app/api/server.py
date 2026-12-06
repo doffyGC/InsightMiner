@@ -5,6 +5,7 @@ HTTP API for the web dashboard.
 
 Datasets live in memory for the life of the process (local use only, like the CLI).
 """
+import json
 import tempfile
 import uuid
 from pathlib import Path
@@ -13,9 +14,10 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from app.api.checkin import check_in
 from app.api.dashboard import Session, build_dashboard
 from app.api.samples import BY_KEY, sample_list, sample_path
-from app.api.summary import template_summary, write_summary
+from app.api.summary import profile_context, template_summary, write_summary
 from app.semantic import infer_semantics
 from app.services.dataframe_services import DataFrameService
 
@@ -34,6 +36,7 @@ summaries: dict[tuple, dict] = {}  # (session, filters, lang, llm) -> summary: t
 class DashboardRequest(BaseModel):
     filters: dict[str, list[str]] = {}
     lang: str = "pt"
+    profile: dict | None = None  # the check-in answers: role, goal, focus, question
 
 
 class SummaryRequest(DashboardRequest):
@@ -106,7 +109,23 @@ def language(lang: str) -> str:
 def dashboard(sid: str, request: DashboardRequest):
     if sid not in sessions:
         raise HTTPException(404, "dataset not found; open it again")
-    return build_dashboard(sessions[sid], request.filters, language(request.lang))
+    return build_dashboard(sessions[sid], request.filters, language(request.lang), request.profile)
+
+
+class CheckInRequest(BaseModel):
+    role: str = "other"
+    goal: str = "overview"
+    focus: list[str] = []
+    question: str = ""
+    llm: bool = True  # read the question with the LLM (falls back to word matching)
+
+
+@app.post("/api/checkin/{sid}")
+def checkin(sid: str, request: CheckInRequest):
+    """Validates the answers and reads the question once; the page sends the result back as `profile`."""
+    if sid not in sessions:
+        raise HTTPException(404, "dataset not found; open it again")
+    return check_in(sessions[sid], request.model_dump(exclude={"llm"}), llm=request.llm)
 
 
 @app.post("/api/summary/{sid}")
@@ -115,10 +134,11 @@ def summary(sid: str, request: SummaryRequest):
     if sid not in sessions:
         raise HTTPException(404, "dataset not found; open it again")
     filters = {k: sorted(v) for k, v in request.filters.items() if v}
-    key = (sid, tuple(sorted((k, tuple(v)) for k, v in filters.items())), language(request.lang), request.llm)
+    data = build_dashboard(sessions[sid], filters, language(request.lang), request.profile)
+    reader = json.dumps(data["profile"], sort_keys=True)
+    key = (sid, tuple(sorted((k, tuple(v)) for k, v in filters.items())), language(request.lang), request.llm, reader)
     if key not in summaries:
-        data = build_dashboard(sessions[sid], filters, language(request.lang))
-        result = write_summary(data) if request.llm else template_summary(data)
+        result = write_summary(data, profile_context(data)) if request.llm else template_summary(data)
         if result.source == "template" and request.llm:
             return result.to_dict()  # the LLM failed: try again next time instead of caching the fallback
         summaries[key] = result.to_dict()

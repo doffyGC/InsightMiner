@@ -2,6 +2,20 @@ export type Lang = 'pt' | 'en'
 
 export type Section = 'time' | 'segments' | 'relations' | 'anomalies' | 'quality'
 
+export type Role = 'manager' | 'analyst' | 'researcher' | 'other'
+export type Goal = 'overview' | 'performance' | 'compare' | 'drivers' | 'problems'
+
+/** The check-in answers, plus how the question was read (sent back with every request). */
+export interface Profile {
+  role: Role
+  goal: Goal
+  focus: string[]
+  question: string
+  asked_columns?: string[]
+  asked_kinds?: string[]
+  read_by?: 'llm' | 'words' | null
+}
+
 export interface ChartData {
   kind: 'line' | 'bar' | 'scatter' | 'histogram' | 'heatmap' | 'pareto'
   x: string
@@ -27,6 +41,8 @@ export interface Insight {
   reliability: number
   weight: number
   boost: number
+  fit: number
+  answers_question: boolean
   facts: Record<string, unknown>
   chart: ChartData | null
   evidence: string
@@ -79,6 +95,7 @@ export interface Dashboard {
     semantics_source: string
   }
   lang: Lang
+  profile: Profile
   filters: { active: Filters; options: FilterOption[] }
   kpis: KPI[]
   insights: Insight[]
@@ -128,16 +145,22 @@ export const api = {
     body.append('file', file)
     return request<{ id: string }>(`/api/upload?lang=${lang}`, { method: 'POST', body })
   },
-  summary: (id: string, filters: Filters, lang: Lang, llm: boolean) =>
+  summary: (id: string, filters: Filters, lang: Lang, llm: boolean, profile: Profile | null) =>
     request<Summary>(`/api/summary/${id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filters, lang, llm }),
+      body: JSON.stringify({ filters, lang, llm, profile }),
     }),
-  dashboard: (id: string, filters: Filters, lang: Lang) =>
+  dashboard: (id: string, filters: Filters, lang: Lang, profile: Profile | null) =>
     request<Dashboard>(`/api/dashboard/${id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filters, lang }),
+      body: JSON.stringify({ filters, lang, profile }),
+    }),
+  checkin: (id: string, answers: Pick<Profile, 'role' | 'goal' | 'focus' | 'question'>) =>
+    request<Profile>(`/api/checkin/${id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(answers),
     }),
 }

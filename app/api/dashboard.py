@@ -12,6 +12,7 @@ import pandas as pd
 from app.api.i18n import KIND_LABELS, kpi_name, localize_chart, pick, texts
 from app.insights import KPI_BOOST, find_insights, kpi_columns
 from app.insights.model import KIND_WEIGHT, Insight, clean
+from app.insights.profile import Profile, personalize
 from app.insights.time import MIN_PERIODS, coarsen, time_axis
 from app.semantic import DatasetSemantics, compute_kpi
 
@@ -63,7 +64,7 @@ def apply_filters(df: pd.DataFrame, filters: dict[str, list[str]]) -> pd.DataFra
     return df[mask]
 
 
-def insight_json(i: Insight, semantics: DatasetSemantics, lang: str, top_score: float) -> dict:
+def insight_json(i: Insight, semantics: DatasetSemantics, lang: str, top_score: float, profile: Profile) -> dict:
     headline, sentence = texts(i, semantics, lang)
     data = i.to_dict()
     lang_index = 0 if lang == "pt" else 1
@@ -76,12 +77,14 @@ def insight_json(i: Insight, semantics: DatasetSemantics, lang: str, top_score: 
         "sentence": sentence,
         "columns": data["columns"],
         "score": data["score"],
-        "relevance": round(i.score / top_score, 3) if top_score else 0,
+        "relevance": round(i.score * profile.fit(i) / top_score, 3) if top_score else 0,
         "effect": data["effect"],
         "reliability": data["reliability"],
         # the rest of the score, so the page can show the whole product
         "weight": KIND_WEIGHT.get(i.kind, 0.5),
         "boost": KPI_BOOST if kpi_columns(semantics) & set(i.columns) else 1.0,
+        "fit": profile.fit(i),  # from the check-in: 1 when the profile doesn't touch it
+        "answers_question": bool(profile.question) and profile.matches_question(i),
         "facts": data["facts"],
         "chart": localize_chart(i, data["chart"], lang),
         "evidence": data["evidence"],
@@ -155,14 +158,16 @@ def columns_json(df: pd.DataFrame, semantics: DatasetSemantics) -> list[dict]:
     return rows
 
 
-def build_dashboard(session: Session, filters: dict[str, list[str]] | None = None, lang: str = "pt") -> dict:
+def build_dashboard(session: Session, filters: dict[str, list[str]] | None = None, lang: str = "pt",
+                    profile: dict | None = None) -> dict:
     filters = {k: v for k, v in (filters or {}).items() if v}
     df = apply_filters(session.df, filters)
     semantics = session.semantics
     too_few = len(df) < MIN_FILTERED_ROWS
     analysis = find_insights(df, semantics) if not too_few else None
-    insights = analysis.insights if analysis else []
-    top = max((i.score for i in insights), default=0)
+    reader = Profile.read(profile, list(session.df.columns))
+    insights = personalize(analysis.insights, reader) if analysis else []
+    top = max((i.score * reader.fit(i) for i in insights), default=0)
     return {
         "dataset": {
             "name": session.name, "source": session.source, "rows": len(session.df),
@@ -171,9 +176,10 @@ def build_dashboard(session: Session, filters: dict[str, list[str]] | None = Non
             "description": session.description.get(lang, ""), "semantics_source": semantics.source,
         },
         "lang": lang,
+        "profile": reader.to_dict(),
         "filters": {"active": filters, "options": filter_options(session.df, semantics)},
         "kpis": kpi_json(df, semantics, lang),
-        "insights": [insight_json(i, semantics, lang, top) for i in insights],
+        "insights": [insight_json(i, semantics, lang, top, reader) for i in insights],
         "columns": columns_json(session.df, semantics),
         "notes": semantics.notes,
         "errors": analysis.errors if analysis else [],

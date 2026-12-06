@@ -7,7 +7,8 @@ import { Toaster } from '@/components/ui/sonner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { api, type Dashboard, type Filters as FilterState, type Lang, type Sample, type Section } from './api'
+import { api, type Dashboard, type Filters as FilterState, type Lang, type Profile, type Sample, type Section } from './api'
+import { CheckIn, NO_ANSWERS, type Answers } from './components/CheckIn'
 import { Board, BoardHeader, type Movement } from './components/Board'
 import { ColumnsTable } from './components/ColumnsTable'
 import { Filters } from './components/Filters'
@@ -93,6 +94,9 @@ export default function App() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [movement, setMovement] = useState<Movement>(EMPTY_MOVEMENT)
   const [gone, setGone] = useState(0)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [checkinOpen, setCheckinOpen] = useState(false)
+  const [checkinBusy, setCheckinBusy] = useState(false)
   const request = useRef(0)
 
   useEffect(() => {
@@ -113,11 +117,11 @@ export default function App() {
   }, [lang])
 
   const load = useCallback(
-    async (id: string, nextFilters: FilterState, nextLang: Lang, previous: Dashboard | null) => {
+    async (id: string, nextFilters: FilterState, nextLang: Lang, previous: Dashboard | null, reader: Profile | null) => {
       const ticket = ++request.current
       setPending(true)
       try {
-        const next = await api.dashboard(id, nextFilters, nextLang)
+        const next = await api.dashboard(id, nextFilters, nextLang, reader)
         if (ticket !== request.current) return
         if (previous && previous.dataset.name === next.dataset.name && previous.lang === next.lang) {
           // a filter changed: work out what moved on the board so it can stay lit
@@ -139,7 +143,7 @@ export default function App() {
         setData(next)
         setOpenId((open) => (open && next.insights.some((i) => i.id === open) ? open : (next.insights[0]?.id ?? null)))
       } catch (e) {
-        if (ticket === request.current) fail((e as Error).message, () => load(id, nextFilters, nextLang, previous))
+        if (ticket === request.current) fail((e as Error).message, () => load(id, nextFilters, nextLang, previous, reader))
       } finally {
         if (ticket === request.current) setPending(false)
       }
@@ -157,7 +161,9 @@ export default function App() {
         setTab('all')
         setData(null)
         setOpenId(null)
-        await load(id, {}, lang, null)
+        setProfile(null)
+        await load(id, {}, lang, null, null)
+        setCheckinOpen(true)
       } catch (e) {
         fail((e as Error).message)
       } finally {
@@ -191,12 +197,12 @@ export default function App() {
   const changeFilters = (next: FilterState) => {
     const clean = Object.fromEntries(Object.entries(next).filter(([, v]) => v.length))
     setFilters(clean)
-    if (session) load(session, clean, lang, data)
+    if (session) load(session, clean, lang, data, profile)
   }
 
   const changeLang = (next: Lang) => {
     setLang(next)
-    if (session) load(session, filters, next, null)
+    if (session) load(session, filters, next, null, profile)
   }
 
   const notice = useCallback((id: string) => {
@@ -209,6 +215,23 @@ export default function App() {
       return { moved, fresh }
     })
   }, [])
+
+  // the check-in: read the answers once, then rerank the board in place
+  const checkIn = async (answers: Answers) => {
+    if (!session) return
+    setCheckinBusy(true)
+    try {
+      const reader = await api.checkin(session, answers)
+      setProfile(reader)
+      setCheckinOpen(false)
+      setTab('all')
+      await load(session, filters, lang, data, reader)
+    } catch (e) {
+      fail((e as Error).message)
+    } finally {
+      setCheckinBusy(false)
+    }
+  }
 
   // a related finding or a section on the pass: show it on the board
   const openFinding = (id: string) => {
@@ -284,7 +307,7 @@ export default function App() {
           <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
             <Filters options={data.filters.options} active={filters} onChange={changeFilters} lang={lang} t={t} />
             <div className={`transition-opacity duration-300 ${pending ? 'opacity-60' : ''}`}>
-              <SummaryCard session={session} filters={filters} lang={lang} t={t} />
+              <SummaryCard session={session} filters={filters} profile={profile} lang={lang} t={t} />
             </div>
 
             <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-0">
@@ -370,11 +393,21 @@ export default function App() {
           </div>
           <aside className="order-1 lg:order-2">
             <div className="lg:sticky lg:top-[5.5rem]">
-              <Pass data={data} onSection={showSection} lang={lang} t={t} />
+              <Pass data={data} onSection={showSection} onEditProfile={() => setCheckinOpen(true)} lang={lang} t={t} />
             </div>
           </aside>
         </main>
       </div>
+      <CheckIn
+        open={checkinOpen}
+        datasetName={data.dataset.name}
+        columns={data.columns}
+        initial={profile ? { role: profile.role, goal: profile.goal, focus: profile.focus, question: profile.question } : NO_ANSWERS}
+        busy={checkinBusy}
+        onSubmit={checkIn}
+        onSkip={() => setCheckinOpen(false)}
+        t={t}
+      />
       {toaster}
     </TooltipProvider>
   )
