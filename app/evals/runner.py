@@ -58,7 +58,7 @@ def check_response(response) -> None:
 
 
 def run_case(case: Case, agent_factory: Callable) -> RunResult:
-    df = dataframe_service.load_csv(case.dataset)
+    df = dataframe_service.load(case.dataset)
     agent = agent_factory()  # fresh conversation per run
     turns: list[Turn] = []
     tokens = 0

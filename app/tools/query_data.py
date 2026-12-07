@@ -2,41 +2,16 @@ import re
 from difflib import get_close_matches
 
 import pandas as pd
-from app.services.dataframe_services import dataframe_service
 
-MAX_ROWS = 50
+from app.services.dataframe_services import dataframe_service
+from app.sandbox import UnsafeExpression, evaluate  # noqa: F401 (evaluate: used by chart filters)
+from app.sandbox.worker import MAX_ROWS
+
 MAX_DISTINCT_FOR_HINTS = 1000  # skip free-text columns when suggesting values
 STRING_LITERAL = re.compile(r"""(['"])(.*?)\1""")
 # only literals compared with data are values: not formats ('%d/%m/%Y') or options (method="spearman")
 COMPARED_LITERAL = re.compile(r"""(?:==|!=)\s*(['"])(.*?)\1|(['"])(.*?)\3\s*(?:==|!=)""")
 ISIN_LIST = re.compile(r"""\.isin\(\s*[\[(]([^\])]*)[\])]""")
-
-# builtins the generated expressions are allowed to use
-SAFE_BUILTINS = {
-    "len": len, "sum": sum, "min": min, "max": max, "abs": abs, "round": round,
-    "sorted": sorted, "list": list, "dict": dict, "set": set, "tuple": tuple,
-    "str": str, "int": int, "float": float, "bool": bool, "range": range,
-}
-
-
-class UnsafeExpression(ValueError):
-    pass
-
-
-def evaluate(code: str, df: pd.DataFrame):
-    """Evaluate a pandas expression over `df` with restricted builtins."""
-    if "__" in code or "import" in code:
-        raise UnsafeExpression("expression not allowed.")
-    return eval(code, {"__builtins__": SAFE_BUILTINS, "pd": pd}, {"df": df})
-
-
-def format_result(result) -> str:
-    if isinstance(result, (pd.DataFrame, pd.Series)):
-        text = result.head(MAX_ROWS).to_string()
-        if len(result) > MAX_ROWS:
-            text += f"\n... ({len(result)} rows in total, showing first {MAX_ROWS})"
-        return text
-    return str(result)
 
 
 def unknown_values(code: str, df: pd.DataFrame) -> list[str]:
@@ -73,8 +48,9 @@ def query_data_tool(code: str) -> str:
     Run a single pandas expression over the FULL loaded dataset and return its result.
     Use this to answer any question that needs counting, filtering, grouping or aggregating.
 
-    The dataset is available as `df` and pandas as `pd`. Use the exact column names
-    returned by load_dataset_tool. Only expressions are allowed (no assignments, imports or statements).
+    The dataset is available as `df`, pandas as `pd` and numpy as `np`. Use the exact column names
+    returned by load_dataset_tool. Only expressions that read the data are allowed: no assignments,
+    imports, file access or inplace changes. Queries run in an isolated process with a time limit.
 
     Examples:
         df["Status"].value_counts()
@@ -86,13 +62,14 @@ def query_data_tool(code: str) -> str:
     """
     try:
         df = dataframe_service.get_df()
-        result = format_result(evaluate(code, df))
+        ok, result = dataframe_service.sandbox().run("pandas", code, df)
+        if not ok:
+            return f"Error running query: {result}"
         warnings = unknown_values(code, df)
         if warnings:
             result += "\n\nWarning: " + " ".join(warnings) + " Fix the value and run the query again before answering."
         return result
-
-    except UnsafeExpression:
-        return "Error: expression not allowed."
+    except UnsafeExpression as e:
+        return f"Error: expression not allowed: {e}."
     except Exception as e:
         return f"Error running query: {type(e).__name__}: {str(e)}"

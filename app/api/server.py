@@ -19,7 +19,7 @@ from app.api.dashboard import Session, build_dashboard
 from app.api.samples import BY_KEY, sample_list, sample_path
 from app.api.summary import profile_context, template_summary, write_summary
 from app.semantic import infer_semantics
-from app.services.dataframe_services import DataFrameService
+from app.services.loaders import SUPPORTED, load_table
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 MAX_SESSIONS = 20
@@ -56,11 +56,12 @@ def remember(session: Session) -> str:
 
 
 def analyze(path: str, name: str, source: str, llm: bool, lang: str, description=None) -> Session:
-    df = DataFrameService().load_csv(path)
+    loaded = load_table(path)
+    df = loaded.df
     if df.empty or df.shape[1] == 0:
         raise HTTPException(422, "empty file")
     semantics = infer_semantics(df, language=lang, use_llm=llm)
-    return Session(name, df, semantics, source, description or {})
+    return Session(name, df, semantics, source, description or {}, loaded.info())
 
 
 @app.get("/api/samples")
@@ -89,15 +90,18 @@ async def upload(file: UploadFile = File(...), lang: str = "pt", llm: bool = Que
         raise HTTPException(413, "file too large")
     if not content.strip():
         raise HTTPException(422, "empty file")
+    suffix = Path(file.filename or "dataset.csv").suffix.lower() or ".csv"
+    if suffix not in SUPPORTED:
+        raise HTTPException(415, f"unsupported file type '{suffix}'; use CSV, Excel (.xlsx), Parquet or JSON")
     with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "upload.csv"
+        path = Path(tmp) / f"upload{suffix}"
         path.write_bytes(content)
         try:
             session = analyze(str(path), Path(file.filename or "dataset.csv").stem, "upload", llm, lang)
         except HTTPException:
             raise
         except Exception as e:
-            raise HTTPException(422, f"could not read the file as CSV: {e}"[:300])
+            raise HTTPException(422, f"could not read the file: {e}"[:300])
     return {"id": remember(session)}
 
 

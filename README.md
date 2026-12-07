@@ -8,10 +8,11 @@ The agent has a set of tools over a pandas DataFrame:
 
 | Tool | What it does |
 |---|---|
-| `load_dataset_tool` | Loads a CSV and returns its shape, columns and types |
+| `load_dataset_tool` | Loads a CSV, Excel, Parquet or JSON file and returns its shape, columns and types |
 | `describe_data_tool` | Returns `df.describe()` statistics |
 | `generate_insights_tool` | Profiles every column and runs the [insight engine](#insight-engine): trends, level shifts, recurring peaks, group differences, concentration, relationships, outliers and data quality, ranked by relevance |
-| `query_data_tool` | Runs a pandas expression written by the agent over the **full** dataset |
+| `query_data_tool` | Runs a pandas expression written by the agent over the **full** dataset, in the [sandbox](#sandbox) |
+| `query_sql_tool` | Runs a DuckDB `SELECT` over the dataset (table `df`), for joins of groups, window functions and other questions that read better in SQL |
 | `create_chart_tool` | Saves a bar, line, histogram or scatter chart (optionally filtered) as PNG in `outputs/` and returns the plotted numbers |
 | `generate_report_tool` | Builds a shareable HTML report of the whole dataset (see [Reports](#reports)) |
 
@@ -61,7 +62,7 @@ data, the filter is shown under its title.
 
 | Command | What it does |
 |---|---|
-| `/load <path>` | Loads a CSV (you can also just ask the agent to load a file) |
+| `/load <path>` | Loads a CSV, Excel, Parquet or JSON file (you can also just ask the agent to load a file) |
 | `/report [pt]` | Generates an HTML report, in English or in Portuguese with `pt` (you can also ask the agent for one) |
 | `/new` | Starts a new conversation, keeping the loaded dataset |
 | `/help` | Shows examples and commands |
@@ -79,6 +80,9 @@ More examples:
 - *Existe relação entre quantidade e receita?* (`vendas.csv`)
 
 > The CSV separator (`;`, `,`, tab or `|`) and encoding (UTF-8 or Latin-1) are detected automatically.
+> Excel files (`.xlsx`) use the sheet with the most data and skip title rows above the header; JSON
+> can be a list of records, records inside an object (`{"data": [...]}`) or JSON Lines, and nested
+> fields become `parent.child` columns. Whatever the loader chose is reported to the agent and on the page.
 
 ## Reports
 `/report` (or asking the agent for a report) builds a single self-contained HTML file in `outputs/`,
@@ -100,7 +104,7 @@ unmatched is listed in a warning on the report.
 Reports are in English by default; `/report pt` writes them in Portuguese.
 
 ## Web dashboard
-A web app turns any CSV into a dashboard with no configuration: pick one of the sample datasets or drop
+A web app turns any spreadsheet (CSV, Excel, Parquet or JSON) into a dashboard with no configuration: pick one of the sample datasets or drop
 your own file, and the findings appear on a board ranked by relevance, the way a departures board ranks
 flights. Opening a row shows its chart, the numbers behind it and the pandas expression that reproduces
 them. Filtering a dimension reruns the whole analysis on the filtered rows; rows that changed place
@@ -135,7 +139,7 @@ cd web && npm install && npm run dev               # front end on http://localho
 
 `http://localhost:5173/#sample=ecommerce_orders` opens a sample directly.
 
-- **Backend** (`app/api`, FastAPI): loads the CSV with the same loader as the CLI, infers the
+- **Backend** (`app/api`, FastAPI): loads the file with the same loader as the CLI, infers the
   [semantics](#semantic-layer), runs the [insight engine](#insight-engine) and returns the whole
   dashboard as JSON: KPIs, ranked insights with chart data, filter options and the column table.
   The headline and sentence of each insight are written in Portuguese or English from its facts,
@@ -156,7 +160,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests cover CSV loading (separator and encoding detection), the tools, the semantic layer, the insight
+The tests cover file loading (CSV separator and encoding, Excel sheets and title rows, Parquet, JSON), the sandbox, the tools, the semantic layer, the insight
 engine, the benchmark and the API. They don't call the LLM, so they run offline and don't need a Groq API key.
 
 ## Evaluating the agent
@@ -278,7 +282,8 @@ app/
 ├── insights/   # Insight engine: detectors, statistical checks, ranking, chart data
 ├── semantic/   # Column roles, units and KPIs: LLM proposal checked against the data
 ├── report/     # HTML report: chart selection, LLM text with number checks, rendering
-├── services/   # DataFrame state
+├── sandbox/    # Isolated process that runs model-written pandas and SQL queries
+├── services/   # DataFrame state and file loaders (CSV, Excel, Parquet, JSON)
 └── tools/      # Tools available to the agent
 data/           # Sample datasets
 outputs/        # Generated charts and reports (not versioned)
@@ -286,6 +291,23 @@ tests/          # pytest suite
 web/            # Web dashboard (Vite + React)
 ```
 
-## Notes
-`query_data_tool` evaluates model-generated expressions with restricted builtins. This guards against
-mistakes, not malicious input, so it is meant for local use only.
+## Sandbox
+The queries the model writes (`query_data_tool`, `query_sql_tool` and the filters of
+`create_chart_tool`) never run with more access than reading the loaded table needs. Three layers,
+each tested on its own (`tests/test_sandbox.py`):
+
+1. **Policy** (`app/sandbox/policy.py`): the code must parse as a single expression and uses only
+   allowed syntax, the names `df`, `pd`, `np` and a short list of builtins. Attributes that write or
+   read files (`to_csv`, `read_*`, `np.save`), private names (`_*`), `inplace=` and `query`/`eval`
+   strings with `@` variables are refused with a message the model can act on. SQL must be one
+   `SELECT` (or `WITH ... SELECT`).
+2. **Separate process** (`app/sandbox/worker.py`): queries run in a worker that holds its own copy of
+   the DataFrame and a DuckDB connection with external access disabled and a memory limit. A query
+   that runs past 15 s is killed and the worker restarts on the next one, so a runaway expression
+   cannot hang the chat or the API.
+3. **Audit hook** (PEP 578) inside the worker: writing files, reading outside the Python
+   installation, opening sockets, starting processes and loading native code raise `PermissionError`,
+   whatever path a query found around the policy.
+
+It is meant for an app that runs on your own machine; it is not a boundary for running untrusted users'
+code on a shared server, which would call for OS-level isolation (a container or a VM).

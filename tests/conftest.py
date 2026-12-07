@@ -3,6 +3,14 @@ import pytest
 from app.services.dataframe_services import dataframe_service
 
 
+@pytest.fixture(autouse=True, scope="session")
+def stop_sandbox():
+    # one query process serves the whole run (reloaded per DataFrame); stop it at the end
+    yield
+    if dataframe_service._sandbox is not None:
+        dataframe_service._sandbox.close()
+
+
 @pytest.fixture(autouse=True)
 def reset_dataset():
     # the service is a module-level singleton, so clear it between tests

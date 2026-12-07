@@ -93,6 +93,7 @@ export interface Dashboard {
     summary: string
     description: string
     semantics_source: string
+    load: LoadInfo
   }
   lang: Lang
   profile: Profile
@@ -103,6 +104,14 @@ export interface Dashboard {
   notes: string[]
   errors: string[]
   warnings: string[]
+}
+
+export interface LoadInfo {
+  format: 'csv' | 'excel' | 'parquet' | 'json'
+  sheet?: string | null
+  sheets?: number
+  header_row?: number
+  flattened?: boolean
 }
 
 export interface Sample {

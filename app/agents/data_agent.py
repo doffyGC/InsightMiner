@@ -8,6 +8,7 @@ from app.tools.load_dataset import load_dataset_tool
 from app.tools.describe_data import describe_data_tool
 from app.tools.generate_insights import generate_insights_tool
 from app.tools.query_data import query_data_tool
+from app.tools.query_sql import query_sql_tool
 from app.tools.create_chart import create_chart_tool
 from app.tools.generate_report import generate_report_tool
 
@@ -35,7 +36,9 @@ to mention something the tools haven't returned (another group, a breakdown, a
 comparison), call query_data_tool to compute it first or leave it out.
 
 To answer questions about the data, always use query_data_tool with a pandas
-expression over `df`. Never guess numbers: base your answer on the tool result.
+expression over `df` (or query_sql_tool with a DuckDB SELECT over the table `df`, when SQL is
+clearer: percentiles, window functions, several aggregates at once). Never guess numbers:
+base your answer on the tool result.
 If the tool returns an error, fix the expression and try again.
 - Make the expression apply every condition in the question (e.g. vaccine type AND status).
 - Text values must match the data exactly. If a filter returns 0 rows or is empty, check
@@ -99,6 +102,7 @@ def create_data_agent(model_id: str | None = None):
             describe_data_tool,
             generate_insights_tool,
             query_data_tool,
+            query_sql_tool,
             create_chart_tool,
             generate_report_tool
         ],

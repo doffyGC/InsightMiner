@@ -177,9 +177,17 @@ export function Pass({
         <p className="mt-2 text-[13.5px] leading-snug text-muted-foreground">
           {dataset.description || dataset.summary}
         </p>
-        <Badge variant="outline" className="label mt-3 rounded-sm border-foreground px-1.5 font-normal">
-          {dataset.source === 'sample' ? t.synthetic : t.uploaded}
-        </Badge>
+        <p className="mt-3 flex flex-wrap items-center gap-1.5">
+          <Badge variant="outline" className="label rounded-sm border-foreground px-1.5 font-normal">
+            {dataset.source === 'sample' ? t.synthetic : t.uploaded}
+          </Badge>
+          <Badge variant="secondary" className="label rounded-sm px-1.5 font-normal">
+            {dataset.load?.format ?? 'csv'}
+          </Badge>
+        </p>
+        {dataset.load && t.loadNote(dataset.load) && (
+          <p className="mt-2 text-[12.5px] leading-snug text-muted-foreground">{t.loadNote(dataset.load)}</p>
+        )}
       </div>
       <Perforation />
       <dl className="grid grid-cols-2 divide-x">

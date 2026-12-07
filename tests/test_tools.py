@@ -47,19 +47,21 @@ def test_query_truncates_long_results(use_df):
 def test_query_blocks_unsafe_expressions(use_df, code):
     use_df(pd.DataFrame({"x": [1]}))
 
-    assert query_data_tool(code) == "Error: expression not allowed."
+    assert query_data_tool(code).startswith("Error: expression not allowed")
 
 
 def test_query_has_no_access_to_other_builtins(use_df):
     use_df(pd.DataFrame({"x": [1]}))
 
-    assert "NameError" in query_data_tool("open('README.md').read()")
+    assert query_data_tool("open('README.md').read()") == (
+        "Error: expression not allowed: name 'open' is not available (use df, pd, np).")
 
 
 def test_query_rejects_statements(use_df):
     use_df(pd.DataFrame({"x": [1]}))
 
-    assert "SyntaxError" in query_data_tool("y = 1")
+    assert "single expression" in query_data_tool("y = 1")
+    assert "SyntaxError" in query_data_tool("df[")
 
 
 def test_query_reports_errors(use_df):

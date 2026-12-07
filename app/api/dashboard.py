@@ -33,6 +33,7 @@ class Session:
     semantics: DatasetSemantics
     source: str                      # "sample" or "upload"
     description: dict = field(default_factory=dict)  # per language, for samples
+    load: dict = field(default_factory=lambda: {"format": "csv"})  # format and choices the loader made
 
 
 def insight_id(i: Insight) -> str:
@@ -174,6 +175,7 @@ def build_dashboard(session: Session, filters: dict[str, list[str]] | None = Non
             "columns": session.df.shape[1], "filtered_rows": len(df),
             "domain": semantics.domain, "row_grain": semantics.row_grain, "summary": semantics.summary,
             "description": session.description.get(lang, ""), "semantics_source": semantics.source,
+            "load": session.load,
         },
         "lang": lang,
         "profile": reader.to_dict(),

@@ -52,6 +52,13 @@ def convert_decimal_commas(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def load_csv_file(path: str) -> pd.DataFrame:
+    """A CSV with its encoding, separator and decimal commas detected."""
+    encoding = detect_encoding(path)
+    sep = detect_separator(path, encoding)
+    return convert_decimal_commas(pd.read_csv(path, sep=sep, encoding=encoding))
+
+
 class DataFrameService:
     def __init__(self):
         self.df = None
@@ -59,6 +66,8 @@ class DataFrameService:
         self.use_llm_semantics = True  # tests turn it off, so they never call the API
         self._semantics = None
         self._semantics_of = None      # the DataFrame the cached semantics describe
+        self.load_notes: list[str] = []
+        self._sandbox = None
 
     def semantics(self):
         """Column roles and KPIs of the loaded dataset, computed once per dataset (the LLM is slow)."""
@@ -75,11 +84,25 @@ class DataFrameService:
         return self._semantics if self.df is not None and self._semantics_of is self.df else None
 
     def load_csv(self, path: str):
-        encoding = detect_encoding(path)
-        sep = detect_separator(path, encoding)
-        self.df = convert_decimal_commas(pd.read_csv(path, sep=sep, encoding=encoding))
-        self.path = path
+        self.df = load_csv_file(path)
+        self.path, self.load_notes = path, []
         return self.df
+
+    def load(self, path: str):
+        """Any supported format: CSV, Excel, Parquet, JSON (see app.services.loaders)."""
+        from app.services.loaders import load_table
+
+        loaded = load_table(path)
+        self.df, self.path, self.load_notes = loaded.df, path, loaded.notes
+        return self.df
+
+    def sandbox(self):
+        """The process where model-written queries run (started on first use, reused after)."""
+        from app.sandbox import Sandbox
+
+        if self._sandbox is None:
+            self._sandbox = Sandbox()
+        return self._sandbox
 
     def schema(self) -> str:
         """Columns of the loaded dataset with their types, one per line."""

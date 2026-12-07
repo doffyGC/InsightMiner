@@ -1,15 +1,15 @@
 import type { Lang, Section } from './api'
 
 const pt = {
-  tagline: 'Qualquer CSV vira um painel de achados verificáveis.',
+  tagline: 'Qualquer planilha vira um painel de achados verificáveis.',
   intro:
     'O InsightMiner descobre o que cada coluna significa, testa tendências, diferenças entre grupos, concentração, relações e anomalias, e ordena o que encontrou por relevância. Cada número é calculado por código e vem com a expressão pandas que o reproduz.',
   samplesTitle: 'Conjuntos de exemplo',
   open: 'Abrir',
   opening: 'Analisando',
   uploadTitle: 'Seu arquivo',
-  uploadHint: 'Arraste um CSV aqui ou escolha um arquivo. Separador, codificação, datas e decimais com vírgula são detectados.',
-  uploadButton: 'Escolher CSV',
+  uploadHint: 'Arraste o arquivo aqui ou escolha um. CSV, Excel, Parquet ou JSON: separador, codificação, aba, linha de cabeçalho, datas e decimais com vírgula são detectados.',
+  uploadButton: 'Escolher arquivo',
   uploadLocal: 'Roda localmente: o arquivo não sai da sua máquina.',
   benchmark: 'Benchmark: 34 de 34 achados plantados encontrados; em ruído puro, nenhuma tendência, diferença ou relação falsa.',
   newAnalysis: 'Nova análise',
@@ -104,7 +104,7 @@ const pt = {
   readFull: 'Ler resumo completo',
   readLess: 'Mostrar só o essencial',
   chartTab: 'Gráfico',
-  dropHere: 'Solte o CSV para analisar',
+  dropHere: 'Solte o arquivo para analisar',
   lang: 'Idioma',
   checkinTitle: 'Check-in',
   checkinIntro: 'Três respostas rápidas para ordenar os achados para você. Nenhum número muda: só a ordem e o foco do resumo.',
@@ -151,6 +151,12 @@ const pt = {
   answersQuestion: 'Responde à sua pergunta',
   profileFactor: 'perfil',
   cumulative: 'acumulado',
+  loadNote: (l: { format: string; sheet?: string | null; sheets?: number; header_row?: number; flattened?: boolean }) =>
+    [
+      l.sheet && (l.sheets ?? 0) > 1 ? `aba “${l.sheet}” (a com mais dados, de ${l.sheets})` : null,
+      (l.header_row ?? 1) > 1 ? `cabeçalho na linha ${l.header_row}` : null,
+      l.flattened ? 'campos aninhados viraram colunas pai.filho' : null,
+    ].filter(Boolean).join(' · '),
   kpisTitle: 'Indicadores',
   aiRetry: 'Tentar com IA de novo',
   summaryHint: 'Leitura conectando os achados abaixo. Os números vêm dos testes, não da IA.',
@@ -166,15 +172,15 @@ type Strings = typeof pt
 
 const en: Strings = {
   ...pt,
-  tagline: 'Any CSV becomes a board of findings you can check.',
+  tagline: 'Any spreadsheet becomes a board of findings you can check.',
   intro:
     'InsightMiner works out what each column means, tests trends, group differences, concentration, relationships and anomalies, and ranks what it found by relevance. Every number is computed by code and comes with the pandas expression that reproduces it.',
   samplesTitle: 'Sample datasets',
   open: 'Open',
   opening: 'Analyzing',
   uploadTitle: 'Your file',
-  uploadHint: 'Drop a CSV here or choose a file. Separator, encoding, dates and decimal commas are detected.',
-  uploadButton: 'Choose CSV',
+  uploadHint: 'Drop a file here or choose one. CSV, Excel, Parquet or JSON: separator, encoding, sheet, header row, dates and decimal commas are detected.',
+  uploadButton: 'Choose file',
   uploadLocal: 'Runs locally: the file never leaves your machine.',
   benchmark: 'Benchmark: 34 of 34 planted findings found; in pure noise, no false trend, difference or relationship.',
   newAnalysis: 'New analysis',
@@ -255,7 +261,7 @@ const en: Strings = {
   readFull: 'Read the full summary',
   readLess: 'Show only the gist',
   chartTab: 'Chart',
-  dropHere: 'Drop the CSV to analyze',
+  dropHere: 'Drop the file to analyze',
   lang: 'Language',
   checkinTitle: 'Check-in',
   checkinIntro: 'Three quick answers to order the findings for you. No number changes: only the order and the focus of the summary.',
@@ -302,6 +308,12 @@ const en: Strings = {
   answersQuestion: 'Answers your question',
   profileFactor: 'profile',
   cumulative: 'cumulative',
+  loadNote: (l: { format: string; sheet?: string | null; sheets?: number; header_row?: number; flattened?: boolean }) =>
+    [
+      l.sheet && (l.sheets ?? 0) > 1 ? `sheet “${l.sheet}” (the one with most data, of ${l.sheets})` : null,
+      (l.header_row ?? 1) > 1 ? `header on row ${l.header_row}` : null,
+      l.flattened ? 'nested fields became parent.child columns' : null,
+    ].filter(Boolean).join(' · '),
   kpisTitle: 'Key figures',
   aiRetry: 'Try AI again',
   summaryHint: 'A reading that connects the findings below. The numbers come from the tests, not from the AI.',

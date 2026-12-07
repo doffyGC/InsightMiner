@@ -83,7 +83,7 @@ export function Start({ samples, busy, onSample, onFile, lang, t }: Props) {
               <p className="flex items-center gap-2 font-medium">
                 {dragging ? t.dropHere : t.uploadTitle}
                 <Badge variant="outline" className="label rounded-sm px-1.5 font-normal">
-                  CSV
+                  CSV · XLSX · PARQUET · JSON
                 </Badge>
               </p>
               <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{t.uploadHint}</p>
@@ -99,7 +99,7 @@ export function Start({ samples, busy, onSample, onFile, lang, t }: Props) {
             <input
               ref={input}
               type="file"
-              accept=".csv,text/csv,text/plain"
+              accept=".csv,.tsv,.txt,.xlsx,.xlsm,.parquet,.pq,.json,.jsonl,.ndjson"
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0]
