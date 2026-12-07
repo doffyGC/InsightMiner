@@ -288,6 +288,14 @@ Small, consistent radii from one 6px base: panels (pass, board, summary card, sa
 
 ## Components
 
+### Brand mark
+- **The gem:** a cut gem built from the ranking. The crown is finding no. 1 in three flat yellow facets (#FFE46B, #FFD400, #E3B500); below it, two rows cut by the pavilion facets (ink on paper, board white on ink), a steel tip, and a four-point glint (ink on paper, yellow on ink). It's drawn on a 32-unit grid, and `docs/brand/build.py` generates every file from that geometry.
+- **Lockup:** the gem beside INSIGHTMINER in Barlow Condensed 600 at 0.14em tracking. The gem's body spans the cap height, and its glint rises above it. The README and the GitHub files use the outlined SVGs (`docs/brand/logo.svg`, `logo-dark.svg`), so they don't depend on the font being installed.
+- **App icon / favicon:** the board-white gem at 80% inside a 32-unit ink tile, with a 6.5 radius and a 1px #343B44 rule (`docs/brand/icon.svg`, `web/public/favicon.svg`).
+- **Header:** the `GemMark` component at 28px with `currentColor` rows, next to the wordmark at 1.45rem.
+- **Social preview:** `docs/brand/social-preview.png` (1280×640) is rendered from `social.html`. The headline is in display type with the claim underlined in yellow, and a real dashboard capture is set as an object lifted off the paper.
+- The yellow crown is the one place yellow appears without marking change or selection. It stands for the top finding, the same idea as a lit rank. Don't recolor the gem, add gradients to it or place it on yellow.
+
 ### Buttons
 - **Primary:** ink fill, ticket-white mono label with a 16px lucide icon, 6px radius, 40px tall ("Escolher CSV"). Hover at 90%.
 - **Ghost:** muted label with icon, no frame, 28 to 32px tall ("Nova análise", "Limpar", "Copiar", "Tentar de novo"); hover fills accent.

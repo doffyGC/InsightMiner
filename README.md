@@ -1,3 +1,23 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo.svg" alt="InsightMiner" height="56">
+  </picture>
+</p>
+
+<p align="center"><b>Any dataset becomes a ranked board of findings you can check.</b><br>
+Statistical tests find them, code computes every number, and the LLM only narrates.</p>
+
+<p align="center">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-0B0D10?style=flat-square">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0B0D10?style=flat-square">
+  <img alt="React 19" src="https://img.shields.io/badge/React_19-0B0D10?style=flat-square">
+  <img alt="DuckDB" src="https://img.shields.io/badge/DuckDB-0B0D10?style=flat-square">
+  <img alt="Benchmark: 34 of 34 planted insights found" src="https://img.shields.io/badge/benchmark-34%2F34_planted_insights-FFD400?style=flat-square&labelColor=0B0D10">
+</p>
+
+![The InsightMiner dashboard on a sample e-commerce dataset: summary, ranked findings and the dataset pass](docs/screenshots/dashboard.png)
+
 # InsightMiner
 An AI-powered data analysis agent that explores datasets, generates insights, creates charts and answers questions in natural language. Designed to simplify data understanding by combining autonomous agents with interactive analysis.
 
@@ -286,6 +306,7 @@ app/
 ├── services/   # DataFrame state and file loaders (CSV, Excel, Parquet, JSON)
 └── tools/      # Tools available to the agent
 data/           # Sample datasets
+docs/brand/     # Logo, app icon and social preview (python docs/brand/build.py regenerates the SVGs)
 outputs/        # Generated charts and reports (not versioned)
 tests/          # pytest suite
 web/            # Web dashboard (Vite + React)

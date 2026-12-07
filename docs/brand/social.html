@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Source of social-preview.png (1280x640, GitHub's social preview size). Rendered at 2x with headless Edge. -->
+<html><head><meta charset="utf-8">
+<style>
+  @font-face{font-family:Barlow;font-weight:600;src:url(../../web/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2)}
+  @font-face{font-family:Inter;font-weight:100 900;src:url(../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2)}
+  @font-face{font-family:Mono;src:url(../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2)}
+  html,body{margin:0;width:1280px;height:640px;overflow:hidden;background:#ecedef}
+  .wrap{position:relative;width:1280px;height:640px}
+  .copy{position:absolute;left:72px;top:72px;width:560px;display:flex;flex-direction:column;height:496px}
+  .logo{height:46px;align-self:flex-start}
+  h1{font-family:Barlow;font-weight:600;text-transform:uppercase;font-size:66px;line-height:.92;letter-spacing:.005em;color:#0b0d10;margin:44px 0 0;text-wrap:balance}
+  h1 mark{background:none;color:inherit;box-shadow:inset 0 -10px 0 #ffd400}
+  p{font-family:Inter;font-size:21px;line-height:1.5;color:#5d636a;margin:22px 0 0;max-width:30em}
+  .stack{margin-top:auto;font-family:Mono;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6b7178;display:flex;gap:10px;flex-wrap:wrap}
+  .stack span{border:1px solid #c9cdd2;border-radius:4px;padding:5px 9px;background:#fff;color:#0b0d10}
+  .shot{position:absolute;left:688px;top:64px;width:760px;height:680px;border-radius:10px;overflow:hidden;
+        box-shadow:0 24px 48px -28px rgba(11,13,16,.7),0 0 0 1px #d5d8dc;background:#fff}
+  .shot img{width:1440px;transform:scale(.62);transform-origin:0 0;margin:-50px 0 0 -20px}
+</style></head><body><div class="wrap">
+  <div class="copy">
+    <img class="logo" src="logo.svg" alt="InsightMiner">
+    <h1>Any dataset, a ranked board of <mark>findings you can check</mark></h1>
+    <p>Statistical tests find them, code computes every number, and the LLM only narrates.</p>
+    <div class="stack"><span>CSV · Excel · Parquet · JSON</span><span>FastAPI</span><span>React</span><span>DuckDB</span></div>
+  </div>
+  <div class="shot"><img src="../screenshots/dashboard.png" alt=""></div>
+</div></body></html>
